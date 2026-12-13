@@ -1,0 +1,90 @@
+# Стихотека
+
+> Библиотека русской классической поэзии: канонические стихи, разборы и тренажёр заучивания наизусть
+
+Каталог русской классической поэзии в общественном достоянии: 70 стихотворений, 14 поэтов, 11 школьных классов и 18 тематических подборок. На каждой странице доступны канонический текст, краткий литературный разбор, FAQ и тренажёр заучивания наизусть.
+
+## Основные разделы
+- [Главная](https://stihlab.ru/): обзор каталога, поиск и «Стих дня»
+- [Поэты](https://stihlab.ru/poets/): каталог русских поэтов-классиков
+- [Школьные классы](https://stihlab.ru/grades/): программа с 1 по 11 класс
+- [Темы и подборки](https://stihlab.ru/themes/): тематические коллекции стихов
+- [По длине](https://stihlab.ru/length/): короткие, средние и длинные стихи
+- [Алфавитный указатель](https://stihlab.ru/alphabet/): указатель А–Я
+- [Поиск по стихам](https://stihlab.ru/search/): мгновенный поиск по строчке и фильтрам
+
+## Поэты
+- [Александр Сергеевич Пушкин](https://stihlab.ru/poets/pushkin/) (1799–1837): 7 стихотворений
+- [Михаил Юрьевич Лермонтов](https://stihlab.ru/poets/lermontov/) (1814–1841): 6 стихотворений
+- [Фёдор Иванович Тютчев](https://stihlab.ru/poets/tyutchev/) (1803–1873): 5 стихотворений
+- [Афанасий Афанасьевич Фет](https://stihlab.ru/poets/fet/) (1820–1892): 5 стихотворений
+- [Николай Алексеевич Некрасов](https://stihlab.ru/poets/nekrasov/) (1821–1878): 4 стихотворения
+- [Сергей Александрович Есенин](https://stihlab.ru/poets/esenin/) (1895–1925): 7 стихотворений
+- [Александр Александрович Блок](https://stihlab.ru/poets/blok/) (1880–1921): 5 стихотворений
+- [Марина Ивановна Цветаева](https://stihlab.ru/poets/tsvetaeva/) (1892–1941): 5 стихотворений
+- [Владимир Владимирович Маяковский](https://stihlab.ru/poets/mayakovsky/) (1893–1930): 4 стихотворения
+- [Иван Алексеевич Бунин](https://stihlab.ru/poets/bunin/) (1870–1953): 5 стихотворений
+- [Иван Андреевич Крылов](https://stihlab.ru/poets/krylov/) (1769–1844): 4 стихотворения
+- [Алексей Николаевич Плещеев](https://stihlab.ru/poets/pleshcheev/) (1825–1893): 5 стихотворений
+- [Иван Саввич Никитин](https://stihlab.ru/poets/nikitin/) (1824–1861): 4 стихотворения
+- [Алексей Константинович Толстой](https://stihlab.ru/poets/tolstoy-a-k/) (1817–1875): 4 стихотворения
+
+## Школьные классы
+- [Стихи для 1 класса](https://stihlab.ru/grades/1-klass/)
+- [Стихи для 2 класса](https://stihlab.ru/grades/2-klass/)
+- [Стихи для 3 класса](https://stihlab.ru/grades/3-klass/)
+- [Стихи для 4 класса](https://stihlab.ru/grades/4-klass/)
+- [Стихи для 5 класса](https://stihlab.ru/grades/5-klass/)
+- [Стихи для 6 класса](https://stihlab.ru/grades/6-klass/)
+- [Стихи для 7 класса](https://stihlab.ru/grades/7-klass/)
+- [Стихи для 8 класса](https://stihlab.ru/grades/8-klass/)
+- [Стихи для 9 класса](https://stihlab.ru/grades/9-klass/)
+- [Стихи для 10 класса](https://stihlab.ru/grades/10-klass/)
+- [Стихи для 11 класса](https://stihlab.ru/grades/11-klass/)
+
+## Тематические подборки
+- [Стихи о природе](https://stihlab.ru/themes/o-prirode/): Классические стихотворения о красоте русской природы, лесах, полях, небе и смене времён года.
+- [Стихи про осень](https://stihlab.ru/themes/pro-osen/): Лирические стихотворения о золотой осени, листопаде, улетающих птицах и первых холодах.
+- [Стихи про зиму](https://stihlab.ru/themes/pro-zimu/): Стихотворения о морозе и солнце, пушистом снеге, вьюге, зимнем лесе и крестьянской зиме.
+- [Стихи про весну](https://stihlab.ru/themes/pro-vesnu/): Светлые стихотворения о таянии снега, первых грозах, прилёте птиц и весеннем обновлении.
+- [Стихи про лето](https://stihlab.ru/themes/pro-leto/): Стихотворения о тёплых летних ночах, цветущих лугах, степном раздолье и солнечных днях.
+- [Стихи о любви](https://stihlab.ru/themes/o-lyubvi/): Великие образцы русской любовной лирики — от благородного самоотречения до вдохновенного восторга.
+- [Стихи о Родине](https://stihlab.ru/themes/o-rodine/): Патриотическая и лирическая поэзия о родной земле, русском народе, просторах и судьбе Отечества.
+- [Стихи о дружбе](https://stihlab.ru/themes/o-druzhbe/): Стихотворения и басни о верных друзьях, товариществе, взаимной поддержке и умении действовать сообща.
+- [Стихи о жизни](https://stihlab.ru/themes/o-zhizni/): Размышления классиков о смысле жизни, духовных исканиях, испытаниях, труде и радости бытия.
+- [Стихи о маме](https://stihlab.ru/themes/o-mame/): Трогательные и светлые стихотворения о маме, родном доме, заботе и любви самых близких людей.
+- [Стихи о поэте и поэзии](https://stihlab.ru/themes/o-poete-i-poezii/): Произведения о призвании художника, рождении поэтической строки, вдохновении и настоящем мастерстве.
+- [Стихи о свободе](https://stihlab.ru/themes/o-svobode/): Вольнолюбивая и романтическая лирика о стремлении к простору, независимости духа и преодолению неволи.
+- [Стихи про войну и подвиг](https://stihlab.ru/themes/pro-voinu-i-podvig/): Героические стихотворения о защите Отечества, воинской доблести, стойкости и памяти поколений.
+- [Басни](https://stihlab.ru/themes/basni/): Знаменитые басни с остроумными сюжетами, запоминающимися героями и поучительной моралью.
+- [Стихи для детей](https://stihlab.ru/themes/dlya-detey/): Добрые, образные и легко запоминающиеся стихотворения и басни для малышей и учеников 1–5 классов.
+- [Стихи на Новый год](https://stihlab.ru/themes/na-noviy-god/): Нарядные зимние и сказочные стихотворения классиков для утренников, школьных вечеров и семейного чтения.
+- [Философская лирика](https://stihlab.ru/themes/filosofskaya-lirika/): Глубокие стихотворения о смысле бытия, свободе, одиночестве, времени, природе и духовной гармонии.
+- [Пейзажная лирика](https://stihlab.ru/themes/peyzazhnaya-lirika/): Живописные поэтические зарисовки времён года, неба, леса, степи и тонких состояний природы.
+
+## Избранные стихотворения
+- [Ночь, улица, фонарь, аптека... — А. А. Блок](https://stihlab.ru/poems/blok-noch-ulitsa-fonar-apteka/) (1912)
+- [Россия — А. А. Блок](https://stihlab.ru/poems/blok-rossiya/) (1908)
+- [На поле Куликовом («Река раскинулась. Течёт, грустит лениво...») — А. А. Блок](https://stihlab.ru/poems/blok-na-pole-kulikovom-reka-raskinulas/) (1908)
+- [Листопад (отрывок «Лес, точно терем расписной...») — И. А. Бунин](https://stihlab.ru/poems/bunin-listopad-otryvok/) (1900)
+- [Вечер («О счастье мы всегда лишь вспоминаем...») — И. А. Бунин](https://stihlab.ru/poems/bunin-vecher/) (1909)
+- [Берёза — С. А. Есенин](https://stihlab.ru/poems/esenin-bereza/) (1913)
+- [Гой ты, Русь, моя родная... — С. А. Есенин](https://stihlab.ru/poems/esenin-goy-ty-rus-moya-rodnaya/) (1914)
+- [Отговорила роща золотая... — С. А. Есенин](https://stihlab.ru/poems/esenin-otgovorila-roshcha-zolotaya/) (1924)
+- [Письмо матери — С. А. Есенин](https://stihlab.ru/poems/esenin-pismo-materi/) (1924)
+- [Не жалею, не зову, не плачу... — С. А. Есенин](https://stihlab.ru/poems/esenin-ne-zhaleyu-ne-zovu-ne-plachu/) (1921)
+- [Я пришёл к тебе с приветом... — А. А. Фет](https://stihlab.ru/poems/fet-ya-prishel-k-tebe-s-privetom/) (1843)
+- [Шёпот, робкое дыханье... — А. А. Фет](https://stihlab.ru/poems/fet-shepot-robkoe-dykhane/) (1850)
+- [Чудная картина... — А. А. Фет](https://stihlab.ru/poems/fet-chudnaya-kartina/) (1842)
+- [Мама! глянь-ка из окошка... — А. А. Фет](https://stihlab.ru/poems/fet-mama-glyan-ka-iz-okoshka/) (1887)
+- [Ворона и Лисица — И. А. Крылов](https://stihlab.ru/poems/krylov-vorona-i-lisitsa/) (1808)
+- [Стрекоза и Муравей — И. А. Крылов](https://stihlab.ru/poems/krylov-strekoza-i-muravey/) (1808)
+- [Лебедь, Щука и Рак — И. А. Крылов](https://stihlab.ru/poems/krylov-lebed-shchuka-i-rak/) (1814)
+- [Парус — М. Ю. Лермонтов](https://stihlab.ru/poems/lermontov-parus/) (1832)
+- [Утёс — М. Ю. Лермонтов](https://stihlab.ru/poems/lermontov-utes/) (1841)
+- [Выхожу один я на дорогу... — М. Ю. Лермонтов](https://stihlab.ru/poems/lermontov-vykhozhu-odin-ya-na-dorogu/) (1841)
+- [Бородино — М. Ю. Лермонтов](https://stihlab.ru/poems/lermontov-borodino/) (1837)
+- [Послушайте! — В. В. Маяковский](https://stihlab.ru/poems/mayakovsky-poslushayte/) (1914)
+- [А вы могли бы? — В. В. Маяковский](https://stihlab.ru/poems/mayakovsky-a-vy-mogli-by/) (1913)
+- [Хорошее отношение к лошадям — В. В. Маяковский](https://stihlab.ru/poems/mayakovsky-khoroshee-otnoshenie-k-loshadyam/) (1918)
+- [Крестьянские дети (отрывок «Однажды, в студёную зимнюю пору...») — Н. А. Некрасов](https://stihlab.ru/poems/nekrasov-krestyanskie-deti-odnazhdy-v-studenuyu/) (1861)

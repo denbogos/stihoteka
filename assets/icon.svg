@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Стихотека">
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="#7A1F2B"/>
+  <rect x="38" y="38" width="436" height="436" rx="68" fill="none" stroke="#B8862D" stroke-width="10"/>
+  <polygon points="82,70 94,82 82,94 70,82" fill="#B8862D"/>
+  <polygon points="430,70 442,82 430,94 418,82" fill="#B8862D"/>
+  <polygon points="82,418 94,430 82,442 70,430" fill="#B8862D"/>
+  <polygon points="430,418 442,430 430,442 418,430" fill="#B8862D"/>
+  <path d="M252 246 C272 174, 314 118, 366 94 C350 156, 316 206, 262 246 Z" fill="#B8862D"/>
+  <path d="M254 250 L356 106" stroke="#D6AB57" stroke-width="7" stroke-linecap="round"/>
+  <rect x="92" y="256" width="328" height="166" rx="18" fill="#5C1720"/>
+  <rect x="104" y="396" width="304" height="16" rx="4" fill="#B8862D"/>
+  <path d="M250 258 C210 232, 148 232, 108 250 L108 394 C150 378, 210 380, 250 400 Z" fill="#FAF6EE"/>
+  <path d="M262 258 C302 232, 364 232, 404 250 L404 394 C362 378, 302 380, 262 400 Z" fill="#FAF6EE"/>
+  <rect x="250" y="256" width="12" height="144" fill="#E6DDD0"/>
+  <polygon points="248,402 264,402 264,446 256,436 248,446" fill="#B8862D"/>
+  <g stroke="#E6DDD0" stroke-width="7" stroke-linecap="round">
+    <line x1="134" y1="288" x2="226" y2="288"/>
+    <line x1="134" y1="316" x2="210" y2="316"/>
+    <line x1="134" y1="344" x2="224" y2="344"/>
+    <line x1="286" y1="288" x2="378" y2="288"/>
+    <line x1="286" y1="316" x2="362" y2="316"/>
+    <line x1="286" y1="344" x2="376" y2="344"/>
+  </g>
+</svg>
