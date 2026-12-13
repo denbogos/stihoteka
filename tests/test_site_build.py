@@ -242,8 +242,13 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
         for rel in expected_root_files:
             self.assertTrue((self.dist_dir / rel).is_file(), f"Не найден артефакт: {rel}")
 
-        # По умолчанию CNAME, трекеры и рекламные слоты не создаются
-        self.assertFalse((self.dist_dir / "CNAME").exists())
+        # CNAME создаётся ровно тогда, когда в site.json заполнен cname
+        cname = self.config.get("cname", "").strip()
+        if cname:
+            self.assertTrue((self.dist_dir / "CNAME").is_file())
+            self.assertEqual((self.dist_dir / "CNAME").read_text(encoding="utf-8").strip(), cname)
+        else:
+            self.assertFalse((self.dist_dir / "CNAME").exists())
 
         manifest = json.loads((self.dist_dir / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "Стихотека")

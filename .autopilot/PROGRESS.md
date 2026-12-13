@@ -25,3 +25,4 @@
 
 <!-- дата — что — почему; пишет обычная сессия, следующая сборка разбирает -->
 - 2026-12-13 — настроены `site_url=https://denbogos.github.io`, `base_path=/stihoteka` в `site.json` и поддержка `base_path` в тестах `tests/test_core.py` и `tests/test_site_build.py` — ради первичной публикации на GitHub Pages до привязки собственного домена
+- 2026-12-13 — прописан купленный домен `stihlab.ru` (`site_url=https://stihlab.ru`, `base_path=""`, `cname="stihlab.ru"`) в `site.json` и выполнена выкладка собранного `dist/` на GitHub Pages (`gh-pages`) — ради запуска сайта на основном домене
