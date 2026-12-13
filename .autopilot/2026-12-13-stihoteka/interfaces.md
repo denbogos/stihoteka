@@ -141,4 +141,20 @@
 
 ## Что построено завершёнными тасками
 
-*(заполняется по мере завершения тасков в Phase 5)*
+- **T01:**
+  - `site.json` (с плейсхолдерами `site_url: "https://stihoteka.example"`, `cname: ""`, пустыми ключами аналитики/вебмастеров и `ad_slots_enabled: false`)
+  - `src/content.py`: `PUBLIC_DOMAIN_MAX_DEATH_YEAR=1954`, `LENGTH_BOUNDS`, `LENGTH_SLUGS`, `LENGTH_LABELS`, `CatalogLoadError`, `Catalog`, `load_site_config(root, config_path=None)`, `slugify_ru(text)`, `compute_poem_metrics(text)`, `load_catalog(root)`, `validate_catalog(catalog, config, strict_coverage=True)`
+  - `src/seo.py`: `build_url(config, rel_path, absolute=False)`, `build_poem_faq(poem, poet, themes)`, `render_json_ld(objects)`, `schema_website(config)`, `schema_breadcrumbs(config, items)`, `schema_poet(config, poet, poems)`, `schema_poem(config, poem, poet, themes)`, `schema_faq(faq_items)`, `schema_collection(config, title, description, rel_path, poems)`, `render_sitemap_xml(config, url_entries)`, `render_robots_txt(config)`, `render_llms_txt(config, catalog)`, `build_search_index(config, catalog)`
+  - `src/assets_gen.py`: `generate_brand_assets(out_assets_dir, config) -> list[Path]`
+  - `tools/validate_content.py` (`--root`, `--config`, `--no-strict-coverage`), `tools/add_poem.py` (`--root`, `--poet`, `--title`, `--year`, `--grades`, `--themes`, `--text`/`--text-file`, `--analysis-*`, `--strict-coverage`)
+- **T04 (`static/styles.css`, `static/app.js`, `static/trainer.js`, `static/search.js`):**
+  - HTML-атрибуты: `html[data-theme="light|sepia|dark"]`, `html[data-font-size="sm|md|lg|xl"]`, `meta[name="stihoteka-base-path"]`, `meta[name="theme-color"]`; в `<head>` инлайн-чтение `stihoteka:theme` и `stihoteka:fontSize` для 0-FOUC.
+  - Шапка и навигация: `.site-header`, `.site-header-inner`, `.brand`/`.brand-mark`, `[data-nav-toggle]`, `.site-nav[data-nav-menu]`, `.nav-link`, `[data-fav-count]` (`.fav-count-badge`), `[data-offline-banner]`.
+  - Панель чтения: `.reading-toolbar`, `[data-theme-btn="light|sepia|dark"]`, `[data-font-btn="sm|md|lg|xl"]`, `[data-font-step="dec|inc"]`, `[data-fav-toggle]` (+ `[data-fav-label]`), `[data-copy-poem]`, `[data-print-poem]`.
+  - Страница стиха: `[data-poem-root data-poem-id data-poem-title data-poem-poet data-poem-url data-poem-first-line data-poem-lines]`, `<script type="application/json" id="poem-data">` (`{id, title, poet, stanzas}`), `.poem-sheet`/`.poem-sheet-head`/`.poem-poet`/`.poem-text`/`.poem-stanza`/`.poem-line`/`.poem-year-sign`, `[data-learned-badge]`, `#trainer[data-trainer-root]`, `.analysis-card`/`.analysis-grid`/`.devices-list`/`.memorize-tip`, `.faq-section`/`.faq-list`/`.faq-item`/`.faq-answer`, `.related-section`, `.ad-slot`.
+  - Главная и хабы: `.hero`/`.hero-grid`, `[data-poem-of-day]` (`.poem-of-day`), `form[data-quick-search]` (`input[name="q"]`, `[data-quick-search-results]`), `.card-grid`/`.card`/`.chip-list`/`.chip`, `.alphabet-nav`/`.alphabet-link`/`.alphabet-group`/`.alphabet-letter`.
+  - Поиск и Избранное: `[data-search-app]` (`[data-search-input]`, `[data-filter-poet|grade|theme|length]`, `[data-search-reset]`, `[data-search-status]`, `[data-search-results]`), `[data-favorites-list]`, `[data-favorites-summary]`, `[data-favorites-clear]`.
+  - JS API: `window.Stihoteka` (`KEYS`, `storage`, `getBasePath`, `resolveUrl`, `escapeHtml`, `pluralizeRu`, `loadSearchIndex`, `showToast`, `applyTheme`, `applyFontSize`, `getFavorites`, `isFavorite`, `toggleFavorite`, `getProgress`, `isPoemLearned`, `setPoemLearned`, `syncLearnedBadges`).
+- **T02:** `data/poets.json` (14 поэтов, `death_year <= 1953`), `data/themes.json` (18 тем), `data/grades.json` (`1-klass`..`11-klass`), `data/poems/{pushkin,lermontov,tyutchev,fet,nekrasov,krylov,tolstoy-a-k}.json` (35 стихов).
+- **T03:** `data/poems/{esenin,blok,tsvetaeva,mayakovsky,bunin,pleshcheev,nikitin}.json` (35 стихов). Итого в каталоге 70 стихов, `tools/validate_content.py` — 0 ошибок.
+- **T05:** `build.build_site(root, out_dir=None, config_path=None) -> dict`, `build.BuildValidationError`, CLI `python build.py [--out dist] [--config site.json]`; `src/templates.py` (рендер всех 125 страниц, JSON-LD, FAQPage, 0-FOUC head, условные аналитика/реклама); `.github/workflows/pages.yml`, `docs/deploy-and-seo.md`, `tests/test_site_build.py`.
