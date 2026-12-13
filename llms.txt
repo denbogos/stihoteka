@@ -2,7 +2,7 @@
 
 > Библиотека русской классической поэзии: канонические стихи, разборы и тренажёр заучивания наизусть
 
-Каталог русской классической поэзии в общественном достоянии: 273 стихотворений, 47 поэтов, 11 школьных классов и 18 тематических подборок. На каждой странице доступны канонический текст, краткий литературный разбор, FAQ и тренажёр заучивания наизусть.
+Каталог русской классической поэзии в общественном достоянии: 1014 стихотворений, 60 поэтов, 11 школьных классов и 18 тематических подборок. На каждой странице доступны канонический текст, краткий литературный разбор, FAQ и тренажёр заучивания наизусть.
 
 ## Основные разделы
 - [Главная](https://stihlab.ru/): обзор каталога, поиск и «Стих дня»
@@ -14,53 +14,66 @@
 - [Поиск по стихам](https://stihlab.ru/search/): мгновенный поиск по строчке и фильтрам
 
 ## Поэты
-- [Александр Сергеевич Пушкин](https://stihlab.ru/poets/pushkin/) (1799–1837): 13 стихотворений
-- [Михаил Юрьевич Лермонтов](https://stihlab.ru/poets/lermontov/) (1814–1841): 12 стихотворений
-- [Фёдор Иванович Тютчев](https://stihlab.ru/poets/tyutchev/) (1803–1873): 10 стихотворений
-- [Афанасий Афанасьевич Фет](https://stihlab.ru/poets/fet/) (1820–1892): 9 стихотворений
-- [Николай Алексеевич Некрасов](https://stihlab.ru/poets/nekrasov/) (1821–1878): 8 стихотворений
-- [Сергей Александрович Есенин](https://stihlab.ru/poets/esenin/) (1895–1925): 12 стихотворений
-- [Александр Александрович Блок](https://stihlab.ru/poets/blok/) (1880–1921): 9 стихотворений
-- [Марина Ивановна Цветаева](https://stihlab.ru/poets/tsvetaeva/) (1892–1941): 9 стихотворений
-- [Владимир Владимирович Маяковский](https://stihlab.ru/poets/mayakovsky/) (1893–1930): 4 стихотворения
-- [Иван Алексеевич Бунин](https://stihlab.ru/poets/bunin/) (1870–1953): 5 стихотворений
-- [Иван Андреевич Крылов](https://stihlab.ru/poets/krylov/) (1769–1844): 4 стихотворения
-- [Алексей Николаевич Плещеев](https://stihlab.ru/poets/pleshcheev/) (1825–1893): 5 стихотворений
-- [Иван Саввич Никитин](https://stihlab.ru/poets/nikitin/) (1824–1861): 4 стихотворения
-- [Алексей Константинович Толстой](https://stihlab.ru/poets/tolstoy-a-k/) (1817–1875): 4 стихотворения
-- [Михаил Васильевич Ломоносов](https://stihlab.ru/poets/lomonosov/) (1711–1765): 5 стихотворений
-- [Гавриил Романович Державин](https://stihlab.ru/poets/derzhavin/) (1743–1816): 5 стихотворений
-- [Василий Андреевич Жуковский](https://stihlab.ru/poets/zhukovsky/) (1783–1852): 5 стихотворений
-- [Константин Николаевич Батюшков](https://stihlab.ru/poets/batyushkov/) (1787–1855): 5 стихотворений
-- [Евгений Абрамович Баратынский](https://stihlab.ru/poets/baratynsky/) (1800–1844): 5 стихотворений
-- [Денис Васильевич Давыдов](https://stihlab.ru/poets/davydov/) (1784–1839): 5 стихотворений
-- [Антон Антонович Дельвиг](https://stihlab.ru/poets/delvig/) (1798–1831): 5 стихотворений
-- [Николай Михайлович Языков](https://stihlab.ru/poets/yazykov/) (1803–1846): 5 стихотворений
-- [Пётр Андреевич Вяземский](https://stihlab.ru/poets/vyazemsky/) (1792–1878): 5 стихотворений
-- [Кондратий Фёдорович Рылеев](https://stihlab.ru/poets/ryleev/) (1795–1826): 5 стихотворений
-- [Александр Иванович Одоевский](https://stihlab.ru/poets/odoevsky/) (1802–1839): 5 стихотворений
-- [Алексей Васильевич Кольцов](https://stihlab.ru/poets/koltsov/) (1809–1842): 5 стихотворений
-- [Иван Сергеевич Тургенев](https://stihlab.ru/poets/turgenev/) (1818–1883): 5 стихотворений
-- [Яков Петрович Полонский](https://stihlab.ru/poets/polonsky/) (1819–1898): 5 стихотворений
-- [Аполлон Николаевич Майков](https://stihlab.ru/poets/maykov/) (1821–1897): 5 стихотворений
-- [Иван Захарович Суриков](https://stihlab.ru/poets/surikov/) (1841–1880): 5 стихотворений
-- [Алексей Николаевич Апухтин](https://stihlab.ru/poets/apukhtin/) (1840–1893): 5 стихотворений
-- [Спиридон Дмитриевич Дрожжин](https://stihlab.ru/poets/drozhzhin/) (1848–1930): 5 стихотворений
-- [Семён Яковлевич Надсон](https://stihlab.ru/poets/nadson/) (1862–1887): 5 стихотворений
-- [Иннокентий Фёдорович Анненский](https://stihlab.ru/poets/annensky/) (1855–1909): 5 стихотворений
-- [Фёдор Кузьмич Сологуб](https://stihlab.ru/poets/sologub/) (1863–1927): 5 стихотворений
-- [Константин Дмитриевич Бальмонт](https://stihlab.ru/poets/balmont/) (1867–1942): 5 стихотворений
-- [Зинаида Николаевна Гиппиус](https://stihlab.ru/poets/gippius/) (1869–1945): 5 стихотворений
-- [Валерий Яковлевич Брюсов](https://stihlab.ru/poets/bryusov/) (1873–1924): 5 стихотворений
-- [Максимилиан Александрович Волошин](https://stihlab.ru/poets/voloshin/) (1877–1932): 5 стихотворений
-- [Андрей Белый](https://stihlab.ru/poets/bely/) (1880–1934): 5 стихотворений
-- [Саша Чёрный](https://stihlab.ru/poets/cherny/) (1880–1932): 5 стихотворений
-- [Велимир Хлебников](https://stihlab.ru/poets/khlebnikov/) (1885–1922): 5 стихотворений
+- [Александр Сергеевич Пушкин](https://stihlab.ru/poets/pushkin/) (1799–1837): 41 стихотворение
+- [Михаил Юрьевич Лермонтов](https://stihlab.ru/poets/lermontov/) (1814–1841): 32 стихотворения
+- [Фёдор Иванович Тютчев](https://stihlab.ru/poets/tyutchev/) (1803–1873): 28 стихотворений
+- [Афанасий Афанасьевич Фет](https://stihlab.ru/poets/fet/) (1820–1892): 27 стихотворений
+- [Николай Алексеевич Некрасов](https://stihlab.ru/poets/nekrasov/) (1821–1878): 27 стихотворений
+- [Сергей Александрович Есенин](https://stihlab.ru/poets/esenin/) (1895–1925): 32 стихотворения
+- [Александр Александрович Блок](https://stihlab.ru/poets/blok/) (1880–1921): 28 стихотворений
+- [Марина Ивановна Цветаева](https://stihlab.ru/poets/tsvetaeva/) (1892–1941): 24 стихотворения
+- [Владимир Владимирович Маяковский](https://stihlab.ru/poets/mayakovsky/) (1893–1930): 20 стихотворений
+- [Иван Алексеевич Бунин](https://stihlab.ru/poets/bunin/) (1870–1953): 23 стихотворения
+- [Иван Андреевич Крылов](https://stihlab.ru/poets/krylov/) (1769–1844): 46 стихотворений
+- [Алексей Николаевич Плещеев](https://stihlab.ru/poets/pleshcheev/) (1825–1893): 19 стихотворений
+- [Иван Саввич Никитин](https://stihlab.ru/poets/nikitin/) (1824–1861): 24 стихотворения
+- [Алексей Константинович Толстой](https://stihlab.ru/poets/tolstoy-a-k/) (1817–1875): 20 стихотворений
+- [Михаил Васильевич Ломоносов](https://stihlab.ru/poets/lomonosov/) (1711–1765): 12 стихотворений
+- [Гавриил Романович Державин](https://stihlab.ru/poets/derzhavin/) (1743–1816): 16 стихотворений
+- [Василий Андреевич Жуковский](https://stihlab.ru/poets/zhukovsky/) (1783–1852): 19 стихотворений
+- [Константин Николаевич Батюшков](https://stihlab.ru/poets/batyushkov/) (1787–1855): 12 стихотворений
+- [Евгений Абрамович Баратынский](https://stihlab.ru/poets/baratynsky/) (1800–1844): 17 стихотворений
+- [Денис Васильевич Давыдов](https://stihlab.ru/poets/davydov/) (1784–1839): 15 стихотворений
+- [Антон Антонович Дельвиг](https://stihlab.ru/poets/delvig/) (1798–1831): 13 стихотворений
+- [Николай Михайлович Языков](https://stihlab.ru/poets/yazykov/) (1803–1846): 13 стихотворений
+- [Пётр Андреевич Вяземский](https://stihlab.ru/poets/vyazemsky/) (1792–1878): 12 стихотворений
+- [Кондратий Фёдорович Рылеев](https://stihlab.ru/poets/ryleev/) (1795–1826): 12 стихотворений
+- [Александр Иванович Одоевский](https://stihlab.ru/poets/odoevsky/) (1802–1839): 6 стихотворений
+- [Алексей Васильевич Кольцов](https://stihlab.ru/poets/koltsov/) (1809–1842): 17 стихотворений
+- [Иван Сергеевич Тургенев](https://stihlab.ru/poets/turgenev/) (1818–1883): 12 стихотворений
+- [Яков Петрович Полонский](https://stihlab.ru/poets/polonsky/) (1819–1898): 17 стихотворений
+- [Аполлон Николаевич Майков](https://stihlab.ru/poets/maykov/) (1821–1897): 18 стихотворений
+- [Иван Захарович Суриков](https://stihlab.ru/poets/surikov/) (1841–1880): 15 стихотворений
+- [Алексей Николаевич Апухтин](https://stihlab.ru/poets/apukhtin/) (1840–1893): 13 стихотворений
+- [Спиридон Дмитриевич Дрожжин](https://stihlab.ru/poets/drozhzhin/) (1848–1930): 16 стихотворений
+- [Семён Яковлевич Надсон](https://stihlab.ru/poets/nadson/) (1862–1887): 13 стихотворений
+- [Иннокентий Фёдорович Анненский](https://stihlab.ru/poets/annensky/) (1855–1909): 12 стихотворений
+- [Фёдор Кузьмич Сологуб](https://stihlab.ru/poets/sologub/) (1863–1927): 12 стихотворений
+- [Константин Дмитриевич Бальмонт](https://stihlab.ru/poets/balmont/) (1867–1942): 20 стихотворений
+- [Зинаида Николаевна Гиппиус](https://stihlab.ru/poets/gippius/) (1869–1945): 13 стихотворений
+- [Валерий Яковлевич Брюсов](https://stihlab.ru/poets/bryusov/) (1873–1924): 15 стихотворений
+- [Максимилиан Александрович Волошин](https://stihlab.ru/poets/voloshin/) (1877–1932): 12 стихотворений
+- [Андрей Белый](https://stihlab.ru/poets/bely/) (1880–1934): 13 стихотворений
+- [Саша Чёрный](https://stihlab.ru/poets/cherny/) (1880–1932): 27 стихотворений
+- [Велимир Хлебников](https://stihlab.ru/poets/khlebnikov/) (1885–1922): 13 стихотворений
 - [Николай Степанович Гумилёв](https://stihlab.ru/poets/gumilev/) (1886–1921): 5 стихотворений
-- [Владислав Фелицианович Ходасевич](https://stihlab.ru/poets/khodasevich/) (1886–1939): 5 стихотворений
-- [Игорь Северянин](https://stihlab.ru/poets/severyanin/) (1887–1941): 5 стихотворений
+- [Владислав Фелицианович Ходасевич](https://stihlab.ru/poets/khodasevich/) (1886–1939): 13 стихотворений
+- [Игорь Северянин](https://stihlab.ru/poets/severyanin/) (1887–1941): 13 стихотворений
 - [Осип Эмильевич Мандельштам](https://stihlab.ru/poets/mandelshtam/) (1891–1938): 5 стихотворений
-- [Даниил Иванович Хармс](https://stihlab.ru/poets/kharms/) (1905–1942): 5 стихотворений
+- [Александр Петрович Сумароков](https://stihlab.ru/poets/sumarokov/) (1717–1777): 14 стихотворений
+- [Иван Иванович Дмитриев](https://stihlab.ru/poets/dmitriev/) (1760–1837): 14 стихотворений
+- [Николай Михайлович Карамзин](https://stihlab.ru/poets/karamzin/) (1766–1826): 13 стихотворений
+- [Дмитрий Владимирович Веневитинов](https://stihlab.ru/poets/venevitinov/) (1805–1827): 15 стихотворений
+- [Александр Иванович Полежаев](https://stihlab.ru/poets/polezhaev/) (1804–1838): 14 стихотворений
+- [Пётр Павлович Ершов](https://stihlab.ru/poets/ershov/) (1815–1869): 11 стихотворений
+- [Николай Платонович Огарёв](https://stihlab.ru/poets/ogarev/) (1813–1877): 14 стихотворений
+- [Аполлон Александрович Григорьев](https://stihlab.ru/poets/grigoryev/) (1822–1864): 14 стихотворений
+- [Владимир Сергеевич Соловьёв](https://stihlab.ru/poets/solovyov/) (1853–1900): 14 стихотворений
+- [Мирра Александровна Лохвицкая](https://stihlab.ru/poets/lokhvitskaya/) (1869–1905): 15 стихотворений
+- [Константин Михайлович Фофанов](https://stihlab.ru/poets/fofanov/) (1862–1911): 11 стихотворений
+- [Поликсена Сергеевна Соловьёва](https://stihlab.ru/poets/solovyova/) (1867–1924): 8 стихотворений
+- [Михаил Алексеевич Кузмин](https://stihlab.ru/poets/kuzmin/) (1872–1936): 15 стихотворений
+- [Лев Александрович Мей](https://stihlab.ru/poets/mey/) (1822–1862): 10 стихотворений
 
 ## Школьные классы
 - [Стихи для 1 класса](https://stihlab.ru/grades/1-klass/)
@@ -98,26 +111,26 @@
 ## Избранные стихотворения
 - [Среди миров — И. Ф. Анненский](https://stihlab.ru/poems/annensky-sredi-mirov/) (1901)
 - [Смычок и струны — И. Ф. Анненский](https://stihlab.ru/poems/annensky-smychok-i-struny/) (1908)
+- [Август — И. Ф. Анненский](https://stihlab.ru/poems/annensky-avgust/) (1910)
+- [Бронзовый поэт — И. Ф. Анненский](https://stihlab.ru/poems/annensky-bronzovyy-poet/) (1910)
 - [Ночи безумные, ночи бессонные... — А. Н. Апухтин](https://stihlab.ru/poems/apukhtin-nochi-bezumnye/) (1876)
 - [Пара гнедых — А. Н. Апухтин](https://stihlab.ru/poems/apukhtin-para-gnedykh/) (1868)
 - [Снежинка — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-snezhinka/) (1903)
 - [Осень («Поспевает брусника...») — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-osen/) (1899)
+- [Я в этот мир пришёл, чтоб видеть Солнце… — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-ya-v-etot-mir-prishel-chtob-videt-solntse/) (1902)
+- [К зиме — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-k-zime/) (1905)
+- [Росинка — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-rosinka/) (1905)
+- [Безглагольность — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-bezglagolnost/) (1900)
+- [Лебедь («Заводь спит. Молчит вода зеркальная…») — К. Д. Бальмонт](https://stihlab.ru/poems/balmont-lebed-zavod-spit-molchit-voda-zerkalnaya/) (1894)
 - [Весна, весна! как воздух чист!.. — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-vesna-vesna/) (1832)
 - [Разуверение — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-razuverenie/) (1821)
+- [Признание («Притворной нежности не требуй от меня…») — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-priznanie-pritvornoy-nezhnosti-ne-trebuy-ot-menya/) (1823)
+- [На смерть Гёте — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-na-smert-gete/) (1832)
+- [Финляндия — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-finlyandiya/) (1820)
+- [«Болящий дух врачует песнопенье…» — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-bolyashchiy-dukh-vrachuet-pesnopene/) (1835)
+- [«Бывало, отрок, звонким кликом…» — Е. А. Баратынский](https://stihlab.ru/poems/baratynsky-byvalo-otrok-zvonkim-klikom/) (1831)
 - [Мой гений — К. Н. Батюшков](https://stihlab.ru/poems/batyushkov-moy-geniy/) (1815)
 - [Есть наслаждение и в дикости лесов... — К. Н. Батюшков](https://stihlab.ru/poems/batyushkov-est-naslazhdenie/) (1819)
 - [Родина («Рыдай, буревая стихия...») — А. Белый](https://stihlab.ru/poems/bely-rodina/) (1917)
 - [Отчаянье — А. Белый](https://stihlab.ru/poems/bely-otchayane/) (1908)
 - [Ночь, улица, фонарь, аптека... — А. А. Блок](https://stihlab.ru/poems/blok-noch-ulitsa-fonar-apteka/) (1912)
-- [Россия — А. А. Блок](https://stihlab.ru/poems/blok-rossiya/) (1908)
-- [На поле Куликовом («Река раскинулась. Течёт, грустит лениво...») — А. А. Блок](https://stihlab.ru/poems/blok-na-pole-kulikovom-reka-raskinulas/) (1908)
-- [Незнакомка — А. А. Блок](https://stihlab.ru/poems/blok-neznakomka/) (1906)
-- [Юному поэту — В. Я. Брюсов](https://stihlab.ru/poems/bryusov-yunomu-poetu/) (1896)
-- [Каменщик — В. Я. Брюсов](https://stihlab.ru/poems/bryusov-kamenshchik/) (1901)
-- [Листопад (отрывок «Лес, точно терем расписной...») — И. А. Бунин](https://stihlab.ru/poems/bunin-listopad-otryvok/) (1900)
-- [Вечер («О счастье мы всегда лишь вспоминаем...») — И. А. Бунин](https://stihlab.ru/poems/bunin-vecher/) (1909)
-- [Воробей — Саша Чёрный](https://stihlab.ru/poems/cherny-vorobey/) (1921)
-- [Обстановочка — Саша Чёрный](https://stihlab.ru/poems/cherny-obstanovochka/) (1909)
-- [Гусарский пир — Д. В. Давыдов](https://stihlab.ru/poems/davydov-gusarskiy-pir/) (1804)
-- [Бородинское поле — Д. В. Давыдов](https://stihlab.ru/poems/davydov-borodinskoe-pole/) (1829)
-- [Соловей мой, соловей... — А. А. Дельвиг](https://stihlab.ru/poems/delvig-solovey-moy-solovey/) (1825)

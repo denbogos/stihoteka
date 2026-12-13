@@ -1,6 +1,6 @@
 /* Service Worker «Стихотека» — shell precache + stale-while-revalidate */
-const SHELL_CACHE = "stihoteka-shell-d46e42041a";
-const PAGES_CACHE = "stihoteka-pages-d46e42041a";
+const SHELL_CACHE = "stihoteka-shell-5655fff849";
+const PAGES_CACHE = "stihoteka-pages-5655fff849";
 const FAVORITES_CACHE = "stihoteka-favorites-v1";
 const SHELL_URLS = [
   "/",
