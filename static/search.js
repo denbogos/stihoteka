@@ -200,7 +200,7 @@
               poetClean: normalizeText(poetName + " " + poetShort),
               firstLineClean: normalizeText(firstLine),
               snippetClean: normalizeText(snippet),
-              fullClean: normalizeText(rawBlob),
+              fullClean: normalizeText([title, poetName, poetShort, rawBlob].join(" ")),
               featured: Boolean(item.featured),
             };
           })
@@ -435,9 +435,11 @@
       return;
     }
 
+    const PAGE_SIZE = 40;
     const ui = ensureSearchAppStructure(container);
     let allEntries = [];
     let debounceTimer = null;
+    let visibleLimit = PAGE_SIZE;
 
     function readFiltersFromUrl() {
       const params = new URLSearchParams(window.location.search);
@@ -551,7 +553,9 @@
         return;
       }
 
-      const cardsHtml = results
+      const visibleResults = results.slice(0, visibleLimit);
+      const remaining = count - visibleResults.length;
+      const cardsHtml = visibleResults
         .map((entry) => {
           const titleHtml = highlightText(entry.title, tokens, api.escapeHtml);
           const poetHtml = highlightText(entry.poetShort, tokens, api.escapeHtml);
@@ -588,10 +592,20 @@
         })
         .join("");
 
-      ui.resultsEl.innerHTML = '<div class="card-grid">' + cardsHtml + "</div>";
+      const moreHtml =
+        remaining > 0
+          ? '<div class="list-more-wrap">' +
+            '  <button type="button" class="btn list-load-more" data-search-more>Показать ещё (осталось ' +
+            remaining +
+            ")</button>" +
+            "</div>"
+          : "";
+
+      ui.resultsEl.innerHTML = '<div class="card-grid">' + cardsHtml + "</div>" + moreHtml;
     }
 
     function resetAll() {
+      visibleLimit = PAGE_SIZE;
       applyFiltersToControls({ q: "", theme: "", grade: "", length: "", poet: "" });
       renderResults(true);
       if (ui.input) {
@@ -637,6 +651,7 @@
     if (ui.form) {
       ui.form.addEventListener("submit", (event) => {
         event.preventDefault();
+        visibleLimit = PAGE_SIZE;
         renderResults(true);
       });
     }
@@ -644,23 +659,35 @@
     if (ui.input) {
       ui.input.addEventListener("input", () => {
         window.clearTimeout(debounceTimer);
-        debounceTimer = window.setTimeout(() => renderResults(true), 120);
+        debounceTimer = window.setTimeout(() => {
+          visibleLimit = PAGE_SIZE;
+          renderResults(true);
+        }, 120);
       });
     }
 
     [ui.themeSelect, ui.gradeSelect, ui.lengthSelect, ui.poetSelect].forEach((sel) => {
       if (sel) {
-        sel.addEventListener("change", () => renderResults(true));
+        sel.addEventListener("change", () => {
+          visibleLimit = PAGE_SIZE;
+          renderResults(true);
+        });
       }
     });
 
     container.addEventListener("click", (event) => {
       if (event.target.closest("[data-search-reset]")) {
         resetAll();
+        return;
+      }
+      if (event.target.closest("[data-search-more]")) {
+        visibleLimit += PAGE_SIZE;
+        renderResults(false);
       }
     });
 
     window.addEventListener("popstate", () => {
+      visibleLimit = PAGE_SIZE;
       applyFiltersToControls(readFiltersFromUrl());
       renderResults(false);
     });

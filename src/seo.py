@@ -414,7 +414,7 @@ def render_llms_txt(config: dict[str, Any], catalog: Catalog) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _build_poem_snippet(text: str, max_lines: int = 3) -> str:
+def _build_poem_snippet(text: str, max_lines: int = 2) -> str:
     non_empty = [
         line.strip()
         for line in normalize_newlines(text).split("\n")
@@ -430,14 +430,6 @@ def build_search_index(config: dict[str, Any], catalog: Catalog) -> list[dict[st
         poet_name = str(poet.get("name", ""))
         poet_short = str(poet.get("short_name", ""))
         raw_text = str(poem.get("text", ""))
-        searchable_blob = " ".join(
-            [
-                str(poem.get("title", "")),
-                poet_name,
-                poet_short,
-                raw_text,
-            ]
-        )
         index.append(
             {
                 "id": poem["id"],
@@ -452,8 +444,8 @@ def build_search_index(config: dict[str, Any], catalog: Catalog) -> list[dict[st
                 "length_category": poem.get("length_category", "short"),
                 "line_count": int(poem.get("line_count", 0)),
                 "first_line": str(poem.get("first_line", "")),
-                "snippet": _build_poem_snippet(raw_text, max_lines=3),
-                "normalized_text": normalize_search_text(searchable_blob),
+                "snippet": _build_poem_snippet(raw_text, max_lines=2),
+                "normalized_text": normalize_search_text(raw_text),
                 "featured": bool(poem.get("featured", False)),
             }
         )

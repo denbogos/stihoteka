@@ -13,6 +13,10 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://stihlab.ru/$1 [R=301,L]
 </IfModule>
 
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_expires.c>
 ExpiresActive On
 ExpiresByType text/css "access plus 7 days"

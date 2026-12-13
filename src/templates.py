@@ -197,16 +197,19 @@ def _render_poem_grid_with_optional_ad(
     ad_html = render_ad_slot(config, "hub_mid_feed")
     if not ad_html or len(poems) < 4:
         cards = "".join(render_poem_card(config, catalog, p) for p in poems)
-        return f'<div class="card-grid">{cards}</div>{ad_html}'
-
-    split_at = min(6, len(poems) // 2)
-    first_cards = "".join(render_poem_card(config, catalog, p) for p in poems[:split_at])
-    rest_cards = "".join(render_poem_card(config, catalog, p) for p in poems[split_at:])
-    return (
-        f'<div class="card-grid">{first_cards}</div>'
-        f"{ad_html}"
-        f'<div class="card-grid">{rest_cards}</div>'
-    )
+        grid_html = f'<div class="card-grid">{cards}</div>{ad_html}'
+    else:
+        split_at = min(6, len(poems) // 2)
+        first_cards = "".join(render_poem_card(config, catalog, p) for p in poems[:split_at])
+        rest_cards = "".join(render_poem_card(config, catalog, p) for p in poems[split_at:])
+        grid_html = (
+            f'<div class="card-grid">{first_cards}</div>'
+            f"{ad_html}"
+            f'<div class="card-grid">{rest_cards}</div>'
+        )
+    if len(poems) > 40:
+        return f'<div class="poem-feed" data-collapsible-list data-page-size="40">{grid_html}</div>'
+    return grid_html
 
 
 def render_page(

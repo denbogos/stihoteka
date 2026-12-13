@@ -925,6 +925,105 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Мягкая пагинация и быстрый фильтр для длинных списков (>40 карточек)
+  // ---------------------------------------------------------------------------
+
+  function normalizeListFilter(value) {
+    return String(value == null ? "" : value)
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .trim();
+  }
+
+  function initCollapsibleLists() {
+    const containers = document.querySelectorAll("[data-collapsible-list]");
+    if (!containers.length) {
+      return;
+    }
+
+    containers.forEach((container) => {
+      const pageSize = Math.max(1, Number(container.getAttribute("data-page-size")) || 40);
+      const cards = Array.from(container.querySelectorAll(".card"));
+      if (cards.length <= pageSize) {
+        return;
+      }
+
+      const items = cards.map((card) => ({
+        el: card,
+        haystack: normalizeListFilter(card.textContent || ""),
+      }));
+
+      let visibleLimit = pageSize;
+      let query = "";
+
+      const toolbar = document.createElement("div");
+      toolbar.className = "list-toolbar";
+
+      const filterInput = document.createElement("input");
+      filterInput.type = "search";
+      filterInput.className = "list-filter-input";
+      filterInput.placeholder = "Быстрый фильтр по списку…";
+      filterInput.setAttribute("aria-label", "Быстрый фильтр по списку");
+
+      const countEl = document.createElement("span");
+      countEl.className = "list-count";
+      countEl.setAttribute("aria-live", "polite");
+
+      toolbar.appendChild(filterInput);
+      toolbar.appendChild(countEl);
+      container.insertBefore(toolbar, container.firstChild);
+
+      const moreWrap = document.createElement("div");
+      moreWrap.className = "list-more-wrap";
+
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn list-load-more";
+      moreWrap.appendChild(moreBtn);
+      container.appendChild(moreWrap);
+
+      function render() {
+        const matched = [];
+        for (const item of items) {
+          const isMatch = !query || item.haystack.includes(query);
+          if (isMatch) {
+            matched.push(item.el);
+          } else {
+            item.el.hidden = true;
+          }
+        }
+
+        const shown = Math.min(matched.length, visibleLimit);
+        for (let i = 0; i < matched.length; i += 1) {
+          matched[i].hidden = i >= visibleLimit;
+        }
+
+        countEl.textContent = "Показано " + shown + " из " + matched.length;
+        const remaining = matched.length - shown;
+        if (remaining > 0) {
+          moreWrap.hidden = false;
+          moreBtn.textContent = "Показать ещё (осталось " + remaining + ")";
+        } else {
+          moreWrap.hidden = true;
+        }
+      }
+
+      filterInput.addEventListener("input", () => {
+        query = normalizeListFilter(filterInput.value);
+        visibleLimit = pageSize;
+        render();
+      });
+
+      moreBtn.addEventListener("click", () => {
+        visibleLimit += pageSize;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Мобильная навигация, PWA Service Worker и офлайн-баннер
   // ---------------------------------------------------------------------------
 
@@ -1045,6 +1144,7 @@
     bindCopyAndPrint();
     syncLearnedBadges();
     initPoemOfDay();
+    initCollapsibleLists();
     initMobileNav();
     initOfflineIndicator();
     registerServiceWorker();

@@ -283,6 +283,15 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
         search_index = json.loads((self.dist_dir / "search-index.json").read_text(encoding="utf-8"))
         self.assertEqual(len(search_index), len(self.catalog.poems))
 
+        nature_html = (self.dist_dir / "themes" / "o-prirode" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("data-collapsible-list", nature_html)
+
+        htaccess_path = self.dist_dir.parent / "beget" / ".htaccess"
+        if htaccess_path.is_file():
+            self.assertIn("AddOutputFilterByType DEFLATE", htaccess_path.read_text(encoding="utf-8"))
+
         for sample_path in (
             self.dist_dir / "index.html",
             self.dist_dir / "poems" / self.catalog.poems[0]["id"] / "index.html",

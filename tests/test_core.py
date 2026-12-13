@@ -40,6 +40,12 @@ from src.seo import (
     schema_poet,
     schema_website,
 )
+from tools.import_wikisource import (
+    clean_poem_title,
+    clean_wikisource_poem,
+    extract_year_from_wikitext,
+    is_pre_reform_orthography,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -555,7 +561,9 @@ class TestSeoModule(unittest.TestCase):
         self.assertEqual(entry["id"], "zimnee-utro")
         self.assertEqual(entry["url"], "/poems/zimnee-utro/")
         self.assertIn("еще ты дремлешь", entry["normalized_text"])
+        self.assertNotIn("александр сергеевич пушкин", entry["normalized_text"])
         self.assertIn("Мороз и солнце", entry["snippet"])
+        self.assertEqual(len(entry["snippet"].splitlines()), 2)
 
 
 class TestAssetsGenerator(unittest.TestCase):
@@ -788,6 +796,55 @@ class TestContentToolsCLI(unittest.TestCase):
                 (root / "data" / "poems" / "pushkin.json").read_text(encoding="utf-8")
             )
             self.assertEqual(len(stored_after), 2)
+
+    def test_wikisource_cleaner_and_orthography_filters(self) -> None:
+        self.assertTrue(is_pre_reform_orthography("Стихотворение (Пушкин)/ДО", "<poem>Текст</poem>"))
+        self.assertTrue(is_pre_reform_orthography("Стихотворение", "<poem>Бѣлѣетъ парусъ одинокой</poem>"))
+        self.assertFalse(is_pre_reform_orthography("Парус (Лермонтов)", "<poem>Белеет парус одинокой</poem>"))
+
+        wikitext = (
+            "{{О тексте\n"
+            "| НАЗВАНИЕ = Зимний вечер\n"
+            "| ДАТАСОЗДАНИЯ = 1825\n"
+            "}}\n"
+            "<poem>\n"
+            "Буря мглою [[небо]] кроет,<ref>Сноска</ref>\n"
+            "Вихри снежные крутя;<br/>\n"
+            "''То, как зверь, она завоет,''\n"
+            "То заплачет, как дитя.\n"
+            "</poem>\n"
+        )
+        text, err = clean_wikisource_poem(wikitext)
+        self.assertIsNone(err)
+        assert text is not None
+        self.assertIn("Буря мглою небо кроет,", text)
+        self.assertNotIn("<ref>", text)
+        self.assertNotIn("''", text)
+        self.assertEqual(clean_poem_title("Зимний вечер (Пушкин)", wikitext), "Зимний вечер")
+        self.assertEqual(extract_year_from_wikitext(wikitext, min_year=1809, max_year=1837), 1825)
+
+        dirty_text, dirty_err = clean_wikisource_poem("<poem>Строка {{неизвестный_шаблон}}</poem>")
+        self.assertIsNone(dirty_text)
+        self.assertIsNotNone(dirty_err)
+
+        poemx_wt = (
+            "{{Отексте\n"
+            "| НАЗВАНИЕ = Весна\n"
+            "| ДАТАСОЗДАНИЯ = 1861\n"
+            "}}\n"
+            "{{poemx|Весна|\n"
+            "Песни жаворонков снова\n"
+            "{{indent|3|Зазвенели в вышине.}}\n"
+            "{{№|5}}Гостья милая, здорово!\n"
+            "|1861}}\n"
+        )
+        px_text, px_err = clean_wikisource_poem(poemx_wt)
+        self.assertIsNone(px_err)
+        assert px_text is not None
+        self.assertIn("Зазвенели в вышине.", px_text)
+        self.assertIn("Гостья милая, здорово!", px_text)
+        self.assertNotIn("{{", px_text)
+        self.assertEqual(extract_year_from_wikitext(poemx_wt, min_year=1825, max_year=1893), 1861)
 
 
 if __name__ == "__main__":
