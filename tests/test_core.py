@@ -1,0 +1,649 @@
+"""Юнит- и интеграционные тесты фундамента: конфиг, контент, SEO, ассеты, CLI."""
+
+from __future__ import annotations
+
+import json
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zlib
+from pathlib import Path
+
+from src.assets_gen import generate_brand_assets
+
+from src.content import (
+    LENGTH_BOUNDS,
+    PUBLIC_DOMAIN_MAX_DEATH_YEAR,
+    Catalog,
+    compute_poem_metrics,
+    load_catalog,
+    load_site_config,
+    slugify_ru,
+    validate_catalog,
+)
+from src.seo import (
+    build_poem_faq,
+    build_search_index,
+    build_url,
+    render_json_ld,
+    render_llms_txt,
+    render_robots_txt,
+    render_sitemap_xml,
+    schema_breadcrumbs,
+    schema_collection,
+    schema_faq,
+    schema_poem,
+    schema_poet,
+    schema_website,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def make_sample_config() -> dict:
+    return {
+        "brand_name": "Стихотека",
+        "tagline": "Библиотека русской классической поэзии",
+        "site_url": "https://stihoteka.example",
+        "base_path": "",
+        "cname": "",
+        "language": "ru",
+        "locale": "ru_RU",
+        "theme_color": "#7A1F2B",
+        "background_color": "#FAF6EE",
+        "copyright_note": "Общественное достояние",
+        "analytics": {
+            "yandex_metrika_id": "",
+            "yandex_webmaster_verification": "",
+            "google_site_verification": "",
+        },
+        "monetization": {
+            "ad_slots_enabled": False,
+            "ad_provider": "rsya",
+            "slots": {
+                "poem_below_text": "",
+                "hub_mid_feed": "",
+            },
+        },
+    }
+
+
+def make_sample_poet(poet_id: str = "pushkin", death_year: int = 1837) -> dict:
+    return {
+        "id": poet_id,
+        "name": "Александр Сергеевич Пушкин",
+        "short_name": "А. С. Пушкин",
+        "genitive_name": "Александра Пушкина",
+        "birth_year": 1799,
+        "death_year": death_year,
+        "era": "Золотой век",
+        "bio_short": "Великий русский поэт, создатель современного литературного языка.",
+        "bio_full": "Александр Сергеевич Пушкин (1799–1837) — основоположник новой русской литературы.",
+        "seo_description": "Стихотворения Александра Пушкина с разборами и тренажёром.",
+    }
+
+
+def make_sample_theme(theme_id: str = "pro-zimu", title: str = "Стихи про зиму") -> dict:
+    return {
+        "id": theme_id,
+        "title": title,
+        "h1": title,
+        "description": "Подборка классических стихов о зимней природе.",
+        "seo_title": f"{title} — Стихотека",
+        "seo_description": "Читайте лучшие классические стихи про зиму с разборами.",
+        "intro": "Зимние пейзажи занимают особое место в русской поэзии.",
+    }
+
+
+def make_sample_grades(count: int = 11) -> list[dict]:
+    grades = []
+    for n in range(1, count + 1):
+        grades.append(
+            {
+                "id": f"{n}-klass",
+                "grade": n,
+                "title": f"Стихи для {n} класса",
+                "h1": f"Стихи для {n} класса по школьной программе",
+                "seo_title": f"Стихи для {n} класса — Стихотека",
+                "seo_description": f"Список классических стихотворений для {n} класса.",
+                "intro": f"Подборка стихов школьной программы {n} класса.",
+            }
+        )
+    return grades
+
+
+def make_sample_poem(
+    poem_id: str = "zimnee-utro",
+    poet_id: str = "pushkin",
+    title: str = "Зимнее утро",
+    text: str | None = None,
+    grades: list[int] | None = None,
+    themes: list[str] | None = None,
+) -> dict:
+    if text is None:
+        text = (
+            "Мороз и солнце; день чудесный!\n"
+            "Ещё ты дремлешь, друг прелестный —\n"
+            "Пора, красавица, проснись:\n"
+            "Открой сомкнуты негой взоры\n"
+            "Навстречу северной Авроры,\n"
+            "Звездою севера явись!\n\n"
+            "Вечор, ты помнишь, вьюга злилась,\n"
+            "На мутном небе мгла носилась;\n"
+            "Луна, как бледное пятно,\n"
+            "Сквозь тучи мрачные желтела,\n"
+            "И ты печальная сидела —\n"
+            "А нынче... погляди в окно:"
+        )
+    return {
+        "id": poem_id,
+        "poet_id": poet_id,
+        "title": title,
+        "year": 1829,
+        "text": text,
+        "grades": grades if grades is not None else [3, 6],
+        "themes": themes if themes is not None else ["pro-zimu"],
+        "featured": True,
+        "analysis": {
+            "theme": "Красота солнечного зимнего утра и радость жизни.",
+            "idea": "Природа способна пробуждать светлые чувства после ненастья.",
+            "meter": "Четырёхстопный ямб",
+            "rhyme": "Смешанная (парная и опоясывающая)",
+            "summary": "Лирический герой любуется ясным морозным утром после вчерашней вьюги.",
+            "devices": ["антитеза", "эпитеты", "олицетворение"],
+            "memorize_tip": "Запоминайте по контрасту: сначала солнечное утро, затем воспоминание о вьюге.",
+        },
+    }
+
+
+def write_synthetic_workspace(
+    root: Path,
+    *,
+    config: dict | None = None,
+    poets: list[dict] | None = None,
+    themes: list[dict] | None = None,
+    grades: list[dict] | None = None,
+    poems_by_file: dict[str, list[dict]] | None = None,
+) -> None:
+    (root / "data" / "poems").mkdir(parents=True, exist_ok=True)
+    (root / "site.json").write_text(
+        json.dumps(config or make_sample_config(), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (root / "data" / "poets.json").write_text(
+        json.dumps(poets if poets is not None else [make_sample_poet()], ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (root / "data" / "themes.json").write_text(
+        json.dumps(themes if themes is not None else [make_sample_theme()], ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (root / "data" / "grades.json").write_text(
+        json.dumps(grades if grades is not None else make_sample_grades(), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    poems_map = (
+        poems_by_file
+        if poems_by_file is not None
+        else {"pushkin.json": [make_sample_poem(grades=list(range(1, 12)))]}
+    )
+    for filename, items in poems_map.items():
+        (root / "data" / "poems" / filename).write_text(
+            json.dumps(items, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+
+class TestSiteConfigAndContent(unittest.TestCase):
+    def test_project_site_json_schema_and_placeholders(self) -> None:
+        config = load_site_config(PROJECT_ROOT)
+        self.assertEqual(config["brand_name"], "Стихотека")
+        self.assertEqual(config["site_url"], "https://stihoteka.example")
+        self.assertEqual(config["base_path"], "")
+        self.assertEqual(config["cname"], "")
+        self.assertEqual(config["language"], "ru")
+        self.assertEqual(config["locale"], "ru_RU")
+        self.assertEqual(config["theme_color"], "#7A1F2B")
+        self.assertEqual(config["background_color"], "#FAF6EE")
+        self.assertEqual(config["analytics"]["yandex_metrika_id"], "")
+        self.assertEqual(config["analytics"]["yandex_webmaster_verification"], "")
+        self.assertEqual(config["analytics"]["google_site_verification"], "")
+        self.assertFalse(config["monetization"]["ad_slots_enabled"])
+        self.assertEqual(config["monetization"]["slots"]["poem_below_text"], "")
+        self.assertEqual(config["monetization"]["slots"]["hub_mid_feed"], "")
+
+    def test_slugify_ru_transliteration_is_deterministic_kebab_case(self) -> None:
+        self.assertEqual(slugify_ru("Зимнее утро"), "zimnee-utro")
+        self.assertEqual(slugify_ru("У лукоморья дуб зелёный…"), "u-lukomorya-dub-zelenyy")
+        self.assertEqual(slugify_ru("Я помню чудное мгновенье!"), "ya-pomnyu-chudnoe-mgnovene")
+        self.assertEqual(slugify_ru("  Щётка, чай и ёж — 1829  "), "shchetka-chay-i-ezh-1829")
+
+    def test_compute_poem_metrics_lengths_and_boundaries(self) -> None:
+        self.assertEqual(PUBLIC_DOMAIN_MAX_DEATH_YEAR, 1954)
+        self.assertEqual(LENGTH_BOUNDS["short"], (1, 12))
+        self.assertEqual(LENGTH_BOUNDS["medium"], (13, 28))
+
+        short_text = "\n".join(f"Строка {i} стиха" for i in range(1, 13))
+        short_m = compute_poem_metrics(short_text)
+        self.assertEqual(short_m["line_count"], 12)
+        self.assertEqual(short_m["stanza_count"], 1)
+        self.assertEqual(short_m["length_category"], "short")
+        self.assertEqual(short_m["first_line"], "Строка 1 стиха")
+        self.assertEqual(short_m["first_letter"], "С")
+        self.assertGreaterEqual(short_m["word_count"], 24)
+        self.assertGreaterEqual(short_m["reading_seconds"], 10)
+
+        medium_text = "\n".join(f"Линия {i}" for i in range(1, 14)) + "\n\n" + "\n".join(f"Линия {i}" for i in range(14, 29))
+        medium_m = compute_poem_metrics(medium_text)
+        self.assertEqual(medium_m["line_count"], 28)
+        self.assertEqual(medium_m["stanza_count"], 2)
+        self.assertEqual(medium_m["length_category"], "medium")
+
+        long_text = "\n".join(f"Строчка {i}" for i in range(1, 30))
+        long_m = compute_poem_metrics(long_text)
+        self.assertEqual(long_m["line_count"], 29)
+        self.assertEqual(long_m["length_category"], "long")
+
+    def test_load_catalog_populates_metrics_and_indexes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_synthetic_workspace(root)
+            catalog = load_catalog(root)
+            self.assertIsInstance(catalog, Catalog)
+            self.assertIn("pushkin", catalog.poets_by_id)
+            self.assertIn("pro-zimu", catalog.themes_by_id)
+            self.assertIn(3, catalog.grades_by_num)
+            self.assertIn("zimnee-utro", catalog.poems_by_id)
+
+            poem = catalog.poems_by_id["zimnee-utro"]
+            self.assertEqual(poem["line_count"], 12)
+            self.assertEqual(poem["stanza_count"], 2)
+            self.assertEqual(poem["length_category"], "short")
+            self.assertEqual(poem["first_line"], "Мороз и солнце; день чудесный!")
+            self.assertEqual(poem["first_letter"], "М")
+            self.assertEqual(len(catalog.poems_by_poet["pushkin"]), 1)
+            self.assertEqual(len(catalog.poems_by_theme["pro-zimu"]), 1)
+            self.assertEqual(len(catalog.poems_by_grade[1]), 1)
+            self.assertEqual(len(catalog.poems_by_length["short"]), 1)
+            self.assertIn("З", catalog.poems_by_letter)
+
+
+class TestCatalogValidation(unittest.TestCase):
+    def _load(self, **kwargs) -> tuple[Catalog, dict]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_synthetic_workspace(root, **kwargs)
+            return load_catalog(root), load_site_config(root)
+
+    def test_valid_catalog_passes_strict_validation(self) -> None:
+        catalog, config = self._load()
+        errors = validate_catalog(catalog, config, strict_coverage=True)
+        self.assertEqual(errors, [])
+
+    def test_rejects_poet_protected_by_copyright_after_1954(self) -> None:
+        poet = make_sample_poet(poet_id="akhmatova", death_year=1966)
+        poem = make_sample_poem(poet_id="akhmatova", grades=list(range(1, 12)))
+        catalog, config = self._load(
+            poets=[poet],
+            poems_by_file={"akhmatova.json": [poem]},
+        )
+        errors = validate_catalog(catalog, config)
+        self.assertTrue(
+            any("1954" in err and "akhmatova" in err for err in errors),
+            f"Ожидалась ошибка авторского права (<=1954), получено: {errors}",
+        )
+
+    def test_rejects_duplicate_poem_id_and_duplicate_poet_title(self) -> None:
+        p1 = make_sample_poem(poem_id="zimnee-utro", title="Зимнее утро", grades=list(range(1, 12)))
+        p2 = make_sample_poem(poem_id="zimnee-utro", title="Другое название", grades=[1])
+        p3 = make_sample_poem(poem_id="zimnee-utro-2", title="  зимнее утро ", grades=[2])
+        catalog, config = self._load(poems_by_file={"pushkin.json": [p1, p2, p3]})
+        errors = validate_catalog(catalog, config)
+        self.assertTrue(any("Дубликат ID стихотворения" in err for err in errors), errors)
+        self.assertTrue(any("Дубликат названия" in err for err in errors), errors)
+
+    def test_rejects_broken_references_for_poet_theme_and_grade(self) -> None:
+        bad_poem = make_sample_poem(
+            poem_id="bad-refs",
+            poet_id="unknown-poet",
+            themes=["nonexistent-theme"],
+            grades=[12],
+        )
+        catalog, config = self._load(poems_by_file={"pushkin.json": [bad_poem]})
+        errors = validate_catalog(catalog, config, strict_coverage=False)
+        self.assertTrue(any("unknown-poet" in err for err in errors), errors)
+        self.assertTrue(any("nonexistent-theme" in err for err in errors), errors)
+        self.assertTrue(any("12" in err for err in errors), errors)
+
+    def test_rejects_empty_single_line_and_stub_poem_texts(self) -> None:
+        stubs = [
+            make_sample_poem(poem_id="p-empty", title="Пустой", text="   \n  "),
+            make_sample_poem(poem_id="p-one", title="Одна строка", text="Только одна строка"),
+            make_sample_poem(poem_id="p-todo", title="Заглушка TODO", text="Первая строка\nTODO дописать"),
+            make_sample_poem(poem_id="p-dots", title="Многоточие", text="...\n..."),
+        ]
+        catalog, config = self._load(poems_by_file={"pushkin.json": stubs})
+        errors = validate_catalog(catalog, config, strict_coverage=False)
+        for pid in ("p-empty", "p-one", "p-todo", "p-dots"):
+            self.assertTrue(
+                any(pid in err for err in errors),
+                f"Ожидалась ошибка текста для {pid}, получено: {errors}",
+            )
+
+    def test_rejects_incomplete_analysis(self) -> None:
+        poem = make_sample_poem(grades=list(range(1, 12)))
+        poem["analysis"]["memorize_tip"] = ""
+        poem["analysis"]["devices"] = []
+        catalog, config = self._load(poems_by_file={"pushkin.json": [poem]})
+        errors = validate_catalog(catalog, config)
+        self.assertTrue(any("memorize_tip" in err for err in errors), errors)
+        self.assertTrue(any("devices" in err for err in errors), errors)
+
+    def test_strict_coverage_controls_empty_grades_and_themes(self) -> None:
+        themes = [make_sample_theme("pro-zimu"), make_sample_theme("pro-osen", "Стихи про осень")]
+        poem = make_sample_poem(grades=[3], themes=["pro-zimu"])
+        catalog, config = self._load(themes=themes, poems_by_file={"pushkin.json": [poem]})
+
+        strict_errors = validate_catalog(catalog, config, strict_coverage=True)
+        self.assertTrue(any("pro-osen" in err for err in strict_errors), strict_errors)
+        self.assertTrue(any("класс" in err.lower() for err in strict_errors), strict_errors)
+
+        relaxed_errors = validate_catalog(catalog, config, strict_coverage=False)
+        self.assertEqual(relaxed_errors, [])
+
+
+class TestSeoModule(unittest.TestCase):
+    def _build_fixture(self) -> tuple[Catalog, dict]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_synthetic_workspace(root)
+            return load_catalog(root), load_site_config(root)
+
+    def test_build_url_handles_domain_and_base_path(self) -> None:
+        cfg_root = {"site_url": "https://stihoteka.ru/", "base_path": ""}
+        self.assertEqual(build_url(cfg_root, "/"), "/")
+        self.assertEqual(build_url(cfg_root, "/", absolute=True), "https://stihoteka.ru/")
+        self.assertEqual(build_url(cfg_root, "poems/zimnee-utro/"), "/poems/zimnee-utro/")
+        self.assertEqual(
+            build_url(cfg_root, "/poems/zimnee-utro/", absolute=True),
+            "https://stihoteka.ru/poems/zimnee-utro/",
+        )
+
+        cfg_sub = {"site_url": "https://user.github.io", "base_path": "/stihoteka/"}
+        self.assertEqual(build_url(cfg_sub, "/"), "/stihoteka/")
+        self.assertEqual(build_url(cfg_sub, "/", absolute=True), "https://user.github.io/stihoteka/")
+        self.assertEqual(
+            build_url(cfg_sub, "/sitemap.xml", absolute=True),
+            "https://user.github.io/stihoteka/sitemap.xml",
+        )
+
+    def test_poem_faq_and_json_ld_schemas_with_script_escaping(self) -> None:
+        catalog, config = self._build_fixture()
+        poem = catalog.poems_by_id["zimnee-utro"]
+        poet = catalog.poets_by_id["pushkin"]
+        themes = [catalog.themes_by_id["pro-zimu"]]
+
+        faq = build_poem_faq(poem, poet, themes)
+        self.assertEqual(len(faq), 5)
+        combined = " ".join(item["question"] + " " + item["answer"] for item in faq)
+        self.assertIn("Пушкин", combined)
+        self.assertIn("1829", combined)
+        self.assertIn("Четырёхстопный ямб", combined)
+        self.assertIn("класс", combined.lower())
+        self.assertIn("Красота солнечного зимнего утра", combined)
+
+        schemas = [
+            schema_website(config),
+            schema_breadcrumbs(config, [("Главная", "/"), ("Поэты", "/poets/")]),
+            schema_poet(config, poet, [poem]),
+            schema_poem(config, poem, poet, themes),
+            schema_faq(faq),
+            schema_collection(config, "Стихи про зиму", "Описание", "/themes/pro-zimu/", [poem]),
+        ]
+        types = [obj["@type"] for obj in schemas]
+        self.assertEqual(
+            types,
+            ["WebSite", "BreadcrumbList", "Person", "CreativeWork", "FAQPage", "CollectionPage"],
+        )
+
+        dangerous = {"@context": "https://schema.org", "@type": "Thing", "name": "Test </script><script>alert(1)</script>"}
+        html_ld = render_json_ld([schemas[3], dangerous])
+        self.assertNotIn("</script><script>", html_ld)
+        self.assertIn("<\\/script>", html_ld)
+        blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            html_ld,
+            flags=re.DOTALL,
+        )
+        self.assertEqual(len(blocks), 2)
+        parsed = json.loads(blocks[1])
+        self.assertEqual(parsed["name"], dangerous["name"])
+
+    def test_sitemap_robots_llms_and_search_index(self) -> None:
+        catalog, config = self._build_fixture()
+        config["site_url"] = "https://stihoteka.ru"
+
+        xml_text = render_sitemap_xml(
+            config,
+            [
+                {"loc": "/", "changefreq": "weekly", "priority": "1.0"},
+                {"loc": "/poems/zimnee-utro/", "lastmod": "2026-12-13", "priority": "0.8"},
+            ],
+        )
+        root_el = ET.fromstring(xml_text)
+        locs = [el.text for el in root_el.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        self.assertEqual(
+            locs,
+            ["https://stihoteka.ru/", "https://stihoteka.ru/poems/zimnee-utro/"],
+        )
+
+        robots = render_robots_txt(config)
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Sitemap: https://stihoteka.ru/sitemap.xml", robots)
+
+        llms = render_llms_txt(config, catalog)
+        self.assertIn("# Стихотека", llms)
+        self.assertIn("https://stihoteka.ru/poets/pushkin/", llms)
+        self.assertIn("https://stihoteka.ru/poems/zimnee-utro/", llms)
+
+        index = build_search_index(config, catalog)
+        self.assertEqual(len(index), 1)
+        entry = index[0]
+        self.assertEqual(entry["id"], "zimnee-utro")
+        self.assertEqual(entry["url"], "/poems/zimnee-utro/")
+        self.assertIn("еще ты дремлешь", entry["normalized_text"])
+        self.assertIn("Мороз и солнце", entry["snippet"])
+
+
+class TestAssetsGenerator(unittest.TestCase):
+    def _inspect_png(self, path: Path) -> tuple[int, int, int, bytes]:
+        raw = path.read_bytes()
+        self.assertTrue(raw.startswith(b"\x89PNG\r\n\x1a\n"), f"{path.name}: неверная сигнатура PNG")
+        pos = 8
+        width = height = color_type = 0
+        idat_chunks: list[bytes] = []
+        seen_iend = False
+
+        while pos < len(raw):
+            length, chunk_type = struct.unpack(">I4s", raw[pos : pos + 8])
+            pos += 8
+            data = raw[pos : pos + length]
+            pos += length
+            (crc_actual,) = struct.unpack(">I", raw[pos : pos + 4])
+            pos += 4
+            crc_expected = zlib.crc32(chunk_type + data) & 0xFFFFFFFF
+            self.assertEqual(crc_actual, crc_expected, f"{path.name}: неверный CRC у чанка {chunk_type!r}")
+            if chunk_type == b"IHDR":
+                width, height, bit_depth, color_type, comp, flt, interlace = struct.unpack(
+                    ">IIBBBBB", data
+                )
+                self.assertEqual(bit_depth, 8)
+                self.assertEqual((comp, flt, interlace), (0, 0, 0))
+            elif chunk_type == b"IDAT":
+                idat_chunks.append(data)
+            elif chunk_type == b"IEND":
+                seen_iend = True
+
+        self.assertTrue(seen_iend, f"{path.name}: отсутствует чанк IEND")
+        self.assertTrue(idat_chunks, f"{path.name}: отсутствует чанк IDAT")
+        channels = {2: 3, 6: 4}[color_type]
+        decompressed = zlib.decompress(b"".join(idat_chunks))
+        self.assertEqual(len(decompressed), height * (1 + width * channels))
+        return width, height, channels, decompressed
+
+    def test_generate_brand_assets_creates_valid_svg_and_pngs(self) -> None:
+        config = make_sample_config()
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "assets"
+            paths = generate_brand_assets(out_dir, config)
+            names = [p.name for p in paths]
+            self.assertEqual(
+                set(names),
+                {"icon.svg", "favicon-48.png", "icon-192.png", "icon-512.png", "og-image.png"},
+            )
+
+            svg_text = (out_dir / "icon.svg").read_text(encoding="utf-8")
+            svg_root = ET.fromstring(svg_text)
+            self.assertTrue(svg_root.tag.endswith("svg"))
+            self.assertIn("#7A1F2B", svg_text.upper())
+            self.assertIn("#FAF6EE", svg_text.upper())
+            self.assertIn("#B8862D", svg_text.upper())
+
+            expected_sizes = {
+                "favicon-48.png": (48, 48),
+                "icon-192.png": (192, 192),
+                "icon-512.png": (512, 512),
+                "og-image.png": (1200, 630),
+            }
+            for filename, (exp_w, exp_h) in expected_sizes.items():
+                w, h, channels, raw_pixels = self._inspect_png(out_dir / filename)
+                self.assertEqual((w, h), (exp_w, exp_h), filename)
+                # Проверяем наличие не менее 3 различных цветов (не одноцветная заливка)
+                stride = 1 + w * channels
+                sampled_colors: set[tuple[int, int, int]] = set()
+                step_y = max(1, h // 48)
+                step_x = max(1, w // 48)
+                for y in range(0, h, step_y):
+                    row_start = y * stride + 1
+                    for x in range(0, w, step_x):
+                        px = row_start + x * channels
+                        sampled_colors.add((raw_pixels[px], raw_pixels[px + 1], raw_pixels[px + 2]))
+                self.assertGreaterEqual(
+                    len(sampled_colors),
+                    3,
+                    f"{filename}: ожидалась многоцветная фирменная графика, найдено цветов: {len(sampled_colors)}",
+                )
+
+
+class TestContentToolsCLI(unittest.TestCase):
+    def _run_tool(self, script_rel: str, *args: str) -> subprocess.CompletedProcess[str]:
+        script = PROJECT_ROOT / script_rel
+        return subprocess.run(
+            [sys.executable, str(script), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    def test_validate_content_cli_passes_on_valid_and_fails_on_invalid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_synthetic_workspace(root)
+
+            ok_res = self._run_tool("tools/validate_content.py", "--root", str(root))
+            self.assertEqual(ok_res.returncode, 0, ok_res.stderr)
+            self.assertIn("Каталог валиден", ok_res.stdout)
+
+            # Нарушение авторского права
+            bad_poet = make_sample_poet(poet_id="pushkin", death_year=1960)
+            (root / "data" / "poets.json").write_text(
+                json.dumps([bad_poet], ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            bad_res = self._run_tool("tools/validate_content.py", "--root", str(root))
+            self.assertNotEqual(bad_res.returncode, 0)
+            self.assertIn("1954", bad_res.stderr)
+
+            # Битый JSON
+            (root / "data" / "poems" / "pushkin.json").write_text("{broken json", encoding="utf-8")
+            broken_res = self._run_tool("tools/validate_content.py", "--root", str(root))
+            self.assertNotEqual(broken_res.returncode, 0)
+            self.assertIn("pushkin.json", broken_res.stderr)
+
+    def test_add_poem_cli_help_adds_valid_poem_and_rejects_duplicate(self) -> None:
+        help_res = self._run_tool("tools/add_poem.py", "--help")
+        self.assertEqual(help_res.returncode, 0, help_res.stderr)
+        self.assertIn("--poet", help_res.stdout)
+        self.assertIn("--title", help_res.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_synthetic_workspace(root)
+            poem_txt = root / "new_poem.txt"
+            poem_txt.write_text(
+                "Буря мглою небо кроет,\n"
+                "Вихри снежные крутя;\n"
+                "То, как зверь, она завоет,\n"
+                "То заплачет, как дитя.\n",
+                encoding="utf-8",
+            )
+
+            add_args = [
+                "--root",
+                str(root),
+                "--poet",
+                "pushkin",
+                "--title",
+                "Зимний вечер",
+                "--year",
+                "1825",
+                "--grades",
+                "3,4",
+                "--themes",
+                "pro-zimu",
+                "--text-file",
+                str(poem_txt),
+                "--analysis-theme",
+                "Зимняя буря и душевное тепло рядом с няней.",
+                "--analysis-idea",
+                "Дружеское участие и песня помогают пережить тревогу.",
+                "--analysis-meter",
+                "Четырёхстопный хорей",
+                "--analysis-rhyme",
+                "Перекрёстная (АБАБ)",
+                "--analysis-summary",
+                "Поэт обращается к старой няне в ветреный зимний вечер.",
+                "--analysis-devices",
+                "олицетворение; сравнение; эпитеты",
+                "--analysis-memorize-tip",
+                "Учите по контрастным образам бури за окном и уюта в доме.",
+            ]
+            add_res = self._run_tool("tools/add_poem.py", *add_args)
+            self.assertEqual(add_res.returncode, 0, add_res.stderr)
+            self.assertIn("zimniy-vecher", add_res.stdout)
+
+            stored = json.loads((root / "data" / "poems" / "pushkin.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(stored), 2)
+            self.assertEqual(stored[1]["id"], "zimniy-vecher")
+            self.assertEqual(stored[1]["grades"], [3, 4])
+            self.assertEqual(stored[1]["analysis"]["devices"], ["олицетворение", "сравнение", "эпитеты"])
+
+            val_res = self._run_tool("tools/validate_content.py", "--root", str(root))
+            self.assertEqual(val_res.returncode, 0, val_res.stderr)
+
+            # Повторное добавление дубликата отклоняется без повреждения файла
+            dup_res = self._run_tool("tools/add_poem.py", *add_args)
+            self.assertNotEqual(dup_res.returncode, 0)
+            stored_after = json.loads(
+                (root / "data" / "poems" / "pushkin.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(len(stored_after), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

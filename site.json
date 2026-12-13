@@ -1,0 +1,25 @@
+{
+  "brand_name": "Стихотека",
+  "tagline": "Библиотека русской классической поэзии: канонические стихи, разборы и тренажёр заучивания наизусть",
+  "site_url": "https://stihoteka.example",
+  "base_path": "",
+  "cname": "",
+  "language": "ru",
+  "locale": "ru_RU",
+  "theme_color": "#7A1F2B",
+  "background_color": "#FAF6EE",
+  "copyright_note": "Все произведения в каталоге находятся в общественном достоянии РФ (авторы умерли до 1954 года включительно).",
+  "analytics": {
+    "yandex_metrika_id": "",
+    "yandex_webmaster_verification": "",
+    "google_site_verification": ""
+  },
+  "monetization": {
+    "ad_slots_enabled": false,
+    "ad_provider": "rsya",
+    "slots": {
+      "poem_below_text": "",
+      "hub_mid_feed": ""
+    }
+  }
+}
