@@ -19,9 +19,9 @@
 
 - Валидатор контента (`src/content.py`): при невалидном `birth_year` проверка `death_year <= 1954` срабатывает только после починки `birth_year`
 - Service Worker (`build.py`): фоновое обновление статики при попадании в кэш стоит обернуть в `event.waitUntil`
-- Тесты сборки (`tests/test_site_build.py`): сценарий GitHub Pages с непустым `base_path` (например `/stihoteka`) полезно закрепить отдельным тестом
 - Быстрый поиск на главной (`static/search.js`): выпадающие подсказки можно довести до строгого ARIA-паттерна `combobox`/`listbox`/`option`
 
 ## Правки без автопилота
 
 <!-- дата — что — почему; пишет обычная сессия, следующая сборка разбирает -->
+- 2026-12-13 — настроены `site_url=https://denbogos.github.io`, `base_path=/stihoteka` в `site.json` и поддержка `base_path` в тестах `tests/test_core.py` и `tests/test_site_build.py` — ради первичной публикации на GitHub Pages до привязки собственного домена

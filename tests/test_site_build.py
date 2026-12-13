@@ -293,6 +293,15 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
                 if not path_part.startswith("/"):
                     broken.append(f"{rel_file}: относительная ссылка без ведущего /: {ref}")
                     continue
+                base_path = self.config.get("base_path", "")
+                if base_path:
+                    if path_part == base_path:
+                        path_part = "/"
+                    elif path_part.startswith(base_path + "/"):
+                        path_part = path_part[len(base_path):]
+                    else:
+                        broken.append(f"{rel_file}: ссылка без префикса base_path ({base_path}): {ref}")
+                        continue
                 stripped = path_part.lstrip("/")
                 if not stripped:
                     target = self.dist_dir / "index.html"
@@ -456,14 +465,15 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
         for loc in sitemap_locs:
             self.assertTrue(loc.startswith(self.config["site_url"]))
 
+        site_root = f"{self.config['site_url']}{self.config.get('base_path', '')}"
         robots_text = (self.dist_dir / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("User-agent: *", robots_text)
-        self.assertIn(f"Sitemap: {self.config['site_url']}/sitemap.xml", robots_text)
+        self.assertIn(f"Sitemap: {site_root}/sitemap.xml", robots_text)
 
         llms_text = (self.dist_dir / "llms.txt").read_text(encoding="utf-8")
         self.assertIn("# Стихотека", llms_text)
-        self.assertIn(f"{self.config['site_url']}/poets/", llms_text)
-        self.assertIn(f"{self.config['site_url']}/poems/", llms_text)
+        self.assertIn(f"{site_root}/poets/", llms_text)
+        self.assertIn(f"{site_root}/poems/", llms_text)
 
     def test_home_search_favorites_and_alphabet_contracts(self) -> None:
         home = _parse_html(self.dist_dir / "index.html")
@@ -547,6 +557,7 @@ class TestCustomConfigAndCli(unittest.TestCase):
         base_config = load_site_config(PROJECT_ROOT)
         custom_config = json.loads(json.dumps(base_config))
         custom_config["site_url"] = "https://my-stihi.ru"
+        custom_config["base_path"] = ""
         custom_config["cname"] = "my-stihi.ru"
         custom_config["analytics"] = {
             "yandex_metrika_id": "12345678",

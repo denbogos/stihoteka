@@ -1,8 +1,8 @@
 {
   "brand_name": "Стихотека",
   "tagline": "Библиотека русской классической поэзии: канонические стихи, разборы и тренажёр заучивания наизусть",
-  "site_url": "https://stihoteka.example",
-  "base_path": "",
+  "site_url": "https://denbogos.github.io",
+  "base_path": "/stihoteka",
   "cname": "",
   "language": "ru",
   "locale": "ru_RU",

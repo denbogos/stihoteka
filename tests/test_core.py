@@ -202,9 +202,9 @@ class TestSiteConfigAndContent(unittest.TestCase):
     def test_project_site_json_schema_and_placeholders(self) -> None:
         config = load_site_config(PROJECT_ROOT)
         self.assertEqual(config["brand_name"], "Стихотека")
-        self.assertEqual(config["site_url"], "https://stihoteka.example")
-        self.assertEqual(config["base_path"], "")
-        self.assertEqual(config["cname"], "")
+        self.assertTrue(config["site_url"].startswith(("http://", "https://")))
+        self.assertTrue(config["base_path"] == "" or config["base_path"].startswith("/"))
+        self.assertIsInstance(config["cname"], str)
         self.assertEqual(config["language"], "ru")
         self.assertEqual(config["locale"], "ru_RU")
         self.assertEqual(config["theme_color"], "#7A1F2B")
