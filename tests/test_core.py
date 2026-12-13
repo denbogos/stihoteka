@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-from src.assets_gen import generate_brand_assets
+from src.assets_gen import generate_brand_assets, generate_favicon_ico
 
 from src.content import (
     LENGTH_BOUNDS,
@@ -295,6 +295,20 @@ class TestCatalogValidation(unittest.TestCase):
         self.assertTrue(
             any("1954" in err and "akhmatova" in err for err in errors),
             f"Ожидалась ошибка авторского права (<=1954), получено: {errors}",
+        )
+
+    def test_rejects_copyright_violation_even_with_invalid_birth_year(self) -> None:
+        poet = make_sample_poet(poet_id="akhmatova", death_year=1966)
+        poet["birth_year"] = "неизвестно"
+        poem = make_sample_poem(poet_id="akhmatova", grades=list(range(1, 12)))
+        catalog, config = self._load(
+            poets=[poet],
+            poems_by_file={"akhmatova.json": [poem]},
+        )
+        errors = validate_catalog(catalog, config)
+        self.assertTrue(
+            any("1954" in err and "akhmatova" in err for err in errors),
+            f"Ожидалась ошибка авторского права даже при невалидном birth_year, получено: {errors}",
         )
 
     def test_rejects_duplicate_poem_id_and_duplicate_poet_title(self) -> None:
@@ -588,7 +602,15 @@ class TestAssetsGenerator(unittest.TestCase):
             names = [p.name for p in paths]
             self.assertEqual(
                 set(names),
-                {"icon.svg", "favicon-48.png", "icon-192.png", "icon-512.png", "og-image.png"},
+                {
+                    "icon.svg",
+                    "favicon-32.png",
+                    "favicon-48.png",
+                    "favicon-120.png",
+                    "icon-192.png",
+                    "icon-512.png",
+                    "og-image.png",
+                },
             )
 
             svg_text = (out_dir / "icon.svg").read_text(encoding="utf-8")
@@ -599,7 +621,9 @@ class TestAssetsGenerator(unittest.TestCase):
             self.assertIn("#B8862D", svg_text.upper())
 
             expected_sizes = {
+                "favicon-32.png": (32, 32),
                 "favicon-48.png": (48, 48),
+                "favicon-120.png": (120, 120),
                 "icon-192.png": (192, 192),
                 "icon-512.png": (512, 512),
                 "og-image.png": (1200, 630),
@@ -633,6 +657,31 @@ class TestAssetsGenerator(unittest.TestCase):
             svg_root = ET.fromstring(svg_text)
             self.assertEqual(svg_root.attrib.get("aria-label"), 'Лира & "Стихи" <2026>')
             self.assertNotIn("Стихотека", svg_text)
+
+    def test_generate_favicon_ico_creates_valid_multisize_ico(self) -> None:
+        config = make_sample_config()
+        with tempfile.TemporaryDirectory() as tmp:
+            ico_path = Path(tmp) / "favicon.ico"
+            result = generate_favicon_ico(ico_path, config)
+            self.assertEqual(result, ico_path)
+            raw = ico_path.read_bytes()
+            reserved, ico_type, count = struct.unpack("<HHH", raw[:6])
+            self.assertEqual((reserved, ico_type, count), (0, 1, 3))
+
+            found_sizes: list[int] = []
+            for idx in range(count):
+                entry = raw[6 + idx * 16 : 6 + (idx + 1) * 16]
+                w, h, _cc, _res, planes, bpp, bytes_in_res, img_offset = struct.unpack("<BBBBHHII", entry)
+                self.assertEqual(w, h)
+                self.assertEqual((planes, bpp), (1, 32))
+                self.assertLessEqual(img_offset + bytes_in_res, len(raw))
+                dib_size, dib_w, dib_h, dib_planes, dib_bpp = struct.unpack(
+                    "<IIIHH", raw[img_offset : img_offset + 16]
+                )
+                self.assertEqual((dib_size, dib_w, dib_h, dib_planes, dib_bpp), (40, w, w * 2, 1, 32))
+                found_sizes.append(w)
+
+            self.assertEqual(found_sizes, [16, 32, 48])
 
 
 class TestContentToolsCLI(unittest.TestCase):

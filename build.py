@@ -11,7 +11,7 @@ import shutil
 import sys
 from typing import Any
 
-from src.assets_gen import generate_brand_assets
+from src.assets_gen import generate_brand_assets, generate_favicon_ico
 from src.content import (
     LENGTH_SLUGS,
     CatalogLoadError,
@@ -204,12 +204,20 @@ self.addEventListener("fetch", (event) => {{
         .then((res) => {{
           if (res && res.ok) {{
             const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
+            return caches
+              .open(SHELL_CACHE)
+              .then((cache) => cache.put(req, copy))
+              .catch(() => undefined)
+              .then(() => res);
           }}
           return res;
         }})
         .catch(() => cached);
-      return cached || networkFetch;
+      if (cached) {{
+        event.waitUntil(networkFetch);
+        return cached;
+      }}
+      return networkFetch;
     }})
   );
 }});
@@ -249,6 +257,7 @@ def build_site(
     # 1. Ассеты бренда и копирование статики
     assets_dir = target_out / "assets"
     generate_brand_assets(assets_dir, config)
+    generate_favicon_ico(target_out / "favicon.ico", config)
     static_dir = root_path / "static"
     if static_dir.is_dir():
         for src_file in sorted(static_dir.rglob("*")):

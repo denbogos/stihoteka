@@ -426,6 +426,103 @@ def _render_icon_png(size: int, burgundy: RGB, paper: RGB, gold: RGB) -> bytes:
     return canvas.to_png_bytes()
 
 
+def _outside_rounded_corner(x: int, y: int, size: int, radius: int) -> bool:
+    r = max(0, min(radius, size // 2))
+    if r == 0:
+        return False
+    if y < r:
+        dy = y
+    elif y >= size - r:
+        dy = size - 1 - y
+    else:
+        return False
+    dist_y = r - dy - 0.5
+    dx = int(math.ceil(r - math.sqrt(max(0.0, r * r - dist_y * dist_y))))
+    return x < dx or x >= size - dx
+
+
+def _render_ico_bytes(
+    sizes: tuple[int, ...],
+    burgundy: RGB,
+    paper: RGB,
+    gold: RGB,
+) -> bytes:
+    """Формирует мультиразмерный favicon.ico (32-bit BGRA DIB + AND-маска с прозрачными углами)."""
+    dibs: list[tuple[int, bytes]] = []
+    for size in sizes:
+        canvas = _Canvas(size, size, burgundy)
+        _draw_book_and_quill_emblem(
+            canvas,
+            0,
+            0,
+            size,
+            burgundy=burgundy,
+            paper=paper,
+            gold=gold,
+        )
+        radius = max(4, int(size * 0.16))
+        xor_data = bytearray(size * size * 4)
+        and_row_bytes = ((size + 31) // 32) * 4
+        and_data = bytearray(and_row_bytes * size)
+
+        for y in range(size):
+            # В BMP/ICO строки хранятся снизу вверх
+            dib_row = size - 1 - y
+            src_row_offset = y * size * 3
+            xor_row_offset = dib_row * size * 4
+            and_row_offset = dib_row * and_row_bytes
+            for x in range(size):
+                src_px = src_row_offset + x * 3
+                r_val = canvas.buf[src_px]
+                g_val = canvas.buf[src_px + 1]
+                b_val = canvas.buf[src_px + 2]
+                transparent = _outside_rounded_corner(x, y, size, radius)
+                dst_px = xor_row_offset + x * 4
+                if transparent:
+                    xor_data[dst_px : dst_px + 4] = b"\x00\x00\x00\x00"
+                    and_data[and_row_offset + (x >> 3)] |= 1 << (7 - (x & 7))
+                else:
+                    xor_data[dst_px] = b_val
+                    xor_data[dst_px + 1] = g_val
+                    xor_data[dst_px + 2] = r_val
+                    xor_data[dst_px + 3] = 255
+
+        header = struct.pack(
+            "<IIIHHIIIIII",
+            40,
+            size,
+            size * 2,
+            1,
+            32,
+            0,
+            len(xor_data) + len(and_data),
+            0,
+            0,
+            0,
+            0,
+        )
+        dibs.append((size, header + bytes(xor_data) + bytes(and_data)))
+
+    parts: list[bytes] = [struct.pack("<HHH", 0, 1, len(dibs))]
+    offset = 6 + 16 * len(dibs)
+    for size, dib in dibs:
+        dim = size if size < 256 else 0
+        parts.append(struct.pack("<BBBBHHII", dim, dim, 0, 0, 1, 32, len(dib), offset))
+        offset += len(dib)
+    for _, dib in dibs:
+        parts.append(dib)
+    return b"".join(parts)
+
+
+def generate_favicon_ico(out_ico_path: Path, config: dict[str, Any]) -> Path:
+    ico_path = Path(out_ico_path)
+    ico_path.parent.mkdir(parents=True, exist_ok=True)
+    burgundy = _parse_hex_color(config.get("theme_color"), DEFAULT_BURGUNDY)
+    paper = _parse_hex_color(config.get("background_color"), DEFAULT_PAPER)
+    ico_path.write_bytes(_render_ico_bytes((16, 32, 48), burgundy, paper, DEFAULT_GOLD))
+    return ico_path
+
+
 def _render_og_image_png(config: dict[str, Any], burgundy: RGB, paper: RGB, gold: RGB) -> bytes:
     width, height = 1200, 630
     canvas = _Canvas(width, height, paper)
@@ -510,7 +607,9 @@ def generate_brand_assets(out_assets_dir: Path, config: dict[str, Any]) -> list[
     created.append(svg_path)
 
     for filename, size in (
+        ("favicon-32.png", 32),
         ("favicon-48.png", 48),
+        ("favicon-120.png", 120),
         ("icon-192.png", 192),
         ("icon-512.png", 512),
     ):

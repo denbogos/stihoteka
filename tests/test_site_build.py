@@ -144,10 +144,17 @@ class TestRealCatalogIntegrity(unittest.TestCase):
         catalog = load_catalog(PROJECT_ROOT)
         errors = validate_catalog(catalog, config, strict_coverage=True)
         self.assertEqual(errors, [], f"Ошибки валидации реального каталога: {errors}")
-        self.assertEqual(len(catalog.poems), 70)
-        self.assertEqual(len(catalog.poets), 14)
+        self.assertGreaterEqual(len(catalog.poems), 70)
+        self.assertGreaterEqual(len(catalog.poets), 14)
         self.assertEqual(len(catalog.grades), 11)
         self.assertEqual(len(catalog.themes), 18)
+
+        for poet in catalog.poets:
+            self.assertGreaterEqual(
+                len(catalog.poems_by_poet.get(poet["id"], [])),
+                1,
+                f"У поэта {poet['id']} нет ни одного стихотворения",
+            )
 
         for grade_num in range(1, 12):
             self.assertGreaterEqual(
@@ -191,8 +198,8 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
         cls._tmpdir.cleanup()
 
     def test_build_creates_all_routes_root_artifacts_and_clean_defaults(self) -> None:
-        self.assertEqual(self.summary["poems_count"], 70)
-        self.assertEqual(self.summary["poets_count"], 14)
+        self.assertEqual(self.summary["poems_count"], len(self.catalog.poems))
+        self.assertEqual(self.summary["poets_count"], len(self.catalog.poets))
         self.assertGreaterEqual(self.summary["pages_count"], 120)
         self.assertEqual(Path(self.summary["out_dir"]).resolve(), self.dist_dir.resolve())
 
@@ -223,6 +230,7 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
             self.assertTrue((self.dist_dir / rel).is_file(), f"Не найдена страница: {rel}")
 
         expected_root_files = [
+            "favicon.ico",
             "sitemap.xml",
             "robots.txt",
             "llms.txt",
@@ -234,7 +242,9 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
             "assets/trainer.js",
             "assets/search.js",
             "assets/icon.svg",
+            "assets/favicon-32.png",
             "assets/favicon-48.png",
+            "assets/favicon-120.png",
             "assets/icon-192.png",
             "assets/icon-512.png",
             "assets/og-image.png",
@@ -261,9 +271,17 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
         self.assertIn("stihoteka-shell-", sw_text)
         self.assertIn("assets/styles.css", sw_text)
         self.assertIn("search-index.json", sw_text)
+        self.assertGreaterEqual(sw_text.count("event.waitUntil(networkFetch)"), 2)
+
+        home_html = (self.dist_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("favicon.ico", home_html)
+        self.assertIn("favicon-32.png", home_html)
+        self.assertIn("favicon-120.png", home_html)
+        self.assertNotIn("Карта сайта", home_html)
+        self.assertNotIn("/llms.txt", home_html)
 
         search_index = json.loads((self.dist_dir / "search-index.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(search_index), 70)
+        self.assertEqual(len(search_index), len(self.catalog.poems))
 
         for sample_path in (
             self.dist_dir / "index.html",

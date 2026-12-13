@@ -296,8 +296,11 @@ def render_page(
     home_href = build_url(config, "/", absolute=False)
     styles_href = build_url(config, "/assets/styles.css", absolute=False)
     manifest_href = build_url(config, "/manifest.webmanifest", absolute=False)
+    favicon_ico_href = build_url(config, "/favicon.ico", absolute=False)
     icon_svg_href = build_url(config, "/assets/icon.svg", absolute=False)
-    favicon_href = build_url(config, "/assets/favicon-48.png", absolute=False)
+    favicon_32_href = build_url(config, "/assets/favicon-32.png", absolute=False)
+    favicon_48_href = build_url(config, "/assets/favicon-48.png", absolute=False)
+    favicon_120_href = build_url(config, "/assets/favicon-120.png", absolute=False)
     apple_icon_href = build_url(config, "/assets/icon-192.png", absolute=False)
 
     return (
@@ -323,8 +326,12 @@ def render_page(
         f'  <meta name="twitter:description" content="{_esc(description)}">\n'
         f'  <meta name="twitter:image" content="{_esc(og_image)}">\n'
         f'  <link rel="manifest" href="{_esc(manifest_href)}">\n'
+        f'  <link rel="icon" href="{_esc(favicon_ico_href)}" sizes="any">\n'
+        f'  <link rel="shortcut icon" href="{_esc(favicon_ico_href)}">\n'
         f'  <link rel="icon" type="image/svg+xml" href="{_esc(icon_svg_href)}">\n'
-        f'  <link rel="icon" type="image/png" sizes="48x48" href="{_esc(favicon_href)}">\n'
+        f'  <link rel="icon" type="image/png" sizes="32x32" href="{_esc(favicon_32_href)}">\n'
+        f'  <link rel="icon" type="image/png" sizes="48x48" href="{_esc(favicon_48_href)}">\n'
+        f'  <link rel="icon" type="image/png" sizes="120x120" href="{_esc(favicon_120_href)}">\n'
         f'  <link rel="apple-touch-icon" sizes="192x192" href="{_esc(apple_icon_href)}">\n'
         f"  {fouc_script}\n"
         f'  <link rel="stylesheet" href="{_esc(styles_href)}">\n'
@@ -387,10 +394,6 @@ def render_page(
         "      </div>\n"
         '      <div class="footer-bottom">\n'
         f"        <span>{_esc(copyright_note)}</span>\n"
-        "        <span>"
-        f'<a href="{_esc(build_url(config, "/sitemap.xml"))}">Карта сайта</a> · '
-        f'<a href="{_esc(build_url(config, "/llms.txt"))}">llms.txt</a>'
-        "</span>\n"
         "      </div>\n"
         "    </div>\n"
         "  </footer>\n"

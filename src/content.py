@@ -483,11 +483,11 @@ def validate_catalog(
                 errors.append(
                     f"{label}: birth_year ({birth_year}) должен быть меньше death_year ({death_year})."
                 )
-            if death_year > PUBLIC_DOMAIN_MAX_DEATH_YEAR:
-                errors.append(
-                    f"{label}: поэт '{poet.get('name', poet_id)}' умер в {death_year} году — "
-                    f"нарушение правила общественного достояния (death_year должен быть <= {PUBLIC_DOMAIN_MAX_DEATH_YEAR})."
-                )
+        if _is_int(death_year) and death_year > PUBLIC_DOMAIN_MAX_DEATH_YEAR:
+            errors.append(
+                f"{label}: поэт '{poet.get('name', poet_id)}' умер в {death_year} году — "
+                f"нарушение правила общественного достояния (death_year должен быть <= {PUBLIC_DOMAIN_MAX_DEATH_YEAR})."
+            )
 
     # 3. Проверка тем (data/themes.json)
     seen_theme_ids: set[str] = set()
