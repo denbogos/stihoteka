@@ -496,6 +496,49 @@ class TestSiteBuildEndToEnd(unittest.TestCase):
             len_page = _parse_html(self.dist_dir / "length" / slug / "index.html")
             self.assertIn("card-grid", len_page.classes)
 
+    def test_all_70_poems_faq_grammar_punctuation_and_valid_schema(self) -> None:
+        for poem in self.catalog.poems:
+            poet = self.catalog.poets_by_id[poem["poet_id"]]
+            poem_path = self.dist_dir / "poems" / poem["id"] / "index.html"
+            raw_html = poem_path.read_text(encoding="utf-8")
+            parsed = _parse_html(poem_path)
+            ld_objects = [json.loads(raw) for raw in parsed.json_ld_raw]
+            by_type = {obj.get("@type"): obj for obj in ld_objects}
+
+            # 1. CreativeWork без несуществующего https://schema.org/Poem
+            creative = by_type["CreativeWork"]
+            self.assertEqual(creative.get("genre"), "Поэзия", poem["id"])
+            self.assertNotIn("https://schema.org/Poem", json.dumps(creative, ensure_ascii=False), poem["id"])
+
+            # 2. FAQPage и HTML: нейтральный род автора («Автор стихотворения «…» — …»)
+            faq_entities = by_type["FAQPage"]["mainEntity"]
+            author_answer = faq_entities[0]["acceptedAnswer"]["text"]
+            expected_prefix = f"Автор стихотворения «{poem['title']}» — {poet['name']}"
+            self.assertTrue(author_answer.startswith(expected_prefix), f"{poem['id']}: {author_answer}")
+            self.assertNotIn("написал Марина", raw_html, poem["id"])
+            self.assertIn(expected_prefix, raw_html, poem["id"])
+
+            # 3. FAQ темы: есть завершающий знак препинания после analysis.theme (без склейки и без '..')
+            theme_answer = faq_entities[4]["acceptedAnswer"]["text"]
+            raw_theme = poem["analysis"]["theme"].strip()
+            expected_theme = raw_theme if raw_theme.endswith((".", "!", "?")) else f"{raw_theme}."
+            raw_idea = poem["analysis"]["idea"].strip()
+            self.assertIn(f"{expected_theme} {raw_idea}", theme_answer, f"{poem['id']}: {theme_answer}")
+            self.assertNotIn("..", theme_answer, f"{poem['id']}: {theme_answer}")
+
+    def test_interactive_badge_links_have_44px_touch_targets_in_css(self) -> None:
+        css = (self.dist_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+        match = re.search(r"(?:^|\n)a\.badge\s*\{([^}]*)\}", css, flags=re.DOTALL)
+        self.assertIsNotNone(match, "В styles.css отсутствует правило a.badge для интерактивных тач-целей")
+        rule_body = match.group(1) if match else ""
+        min_h = re.search(r"min-height\s*:\s*(\d+(?:\.\d+)?)px", rule_body)
+        min_w = re.search(r"min-width\s*:\s*(\d+(?:\.\d+)?)px", rule_body)
+        self.assertIsNotNone(min_h, f"В a.badge не задан min-height в px: {rule_body}")
+        self.assertIsNotNone(min_w, f"В a.badge не задан min-width в px: {rule_body}")
+        self.assertGreaterEqual(float(min_h.group(1)), 44.0)
+        self.assertGreaterEqual(float(min_w.group(1)), 44.0)
+        self.assertNotIn("white-space: nowrap", rule_body)
+
 
 class TestCustomConfigAndCli(unittest.TestCase):
     def test_custom_domain_cname_analytics_and_ad_slots_build(self) -> None:
@@ -556,6 +599,71 @@ class TestCustomConfigAndCli(unittest.TestCase):
             theme_html = (out_dir / "themes" / "pro-zimu" / "index.html").read_text(encoding="utf-8")
             self.assertIn('class="ad-slot"', theme_html)
             self.assertIn("R-A-111111-2", theme_html)
+
+    def test_custom_brand_escaping_and_sw_offline_search_cache(self) -> None:
+        from build import build_site
+
+        base_config = load_site_config(PROJECT_ROOT)
+        custom_config = json.loads(json.dumps(base_config))
+        custom_brand = 'Лира & "Поэзия" <Классика>'
+        custom_config["brand_name"] = custom_brand
+        custom_config["base_path"] = '/stihi"x<1>'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            cfg_path = tmp_path / "brand_site.json"
+            out_dir = tmp_path / "dist"
+            cfg_path.write_text(json.dumps(custom_config, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            build_site(PROJECT_ROOT, out_dir=out_dir, config_path=cfg_path)
+
+            # 1. icon.svg: валидный XML и aria-label из config["brand_name"]
+            svg_text = (out_dir / "assets" / "icon.svg").read_text(encoding="utf-8")
+            svg_root = ET.fromstring(svg_text)
+            self.assertEqual(svg_root.attrib.get("aria-label"), custom_brand)
+            self.assertNotIn("Стихотека", svg_text)
+
+            # 2. <title> разделов /length/* подставляет config["brand_name"] с HTML-экранированием
+            for slug in LENGTH_SLUGS.values():
+                len_path = out_dir / "length" / slug / "index.html"
+                len_raw = len_path.read_text(encoding="utf-8")
+                len_parsed = _parse_html(len_path)
+                self.assertIn(custom_brand, len_parsed.title, slug)
+                self.assertNotIn("Стихотека", len_parsed.title, slug)
+                self.assertNotIn(f"<title>{len_parsed.title}</title>", len_raw, "Ожидалось HTML-экранирование <title>")
+
+            # 3. .brand-mark в шапке и подвале берёт первую букву бренда (не захардкоженную «С»)
+            home_raw = (out_dir / "index.html").read_text(encoding="utf-8")
+            brand_marks = re.findall(r'<span class="brand-mark"[^>]*>(.*?)</span>', home_raw)
+            self.assertEqual(brand_marks, ["Л", "Л"])
+
+            # 4. sw.js: OFFLINE_HTML с экранированием brand_name и home_url, ссылка на /favorites/,
+            #    503 без молчаливой подмены главной, и ignoreSearch: true для /search/?q=...
+            sw_text = (out_dir / "sw.js").read_text(encoding="utf-8")
+            offline_match = re.search(r"const OFFLINE_HTML\s*=\s*(\".*?\");", sw_text, flags=re.DOTALL)
+            self.assertIsNotNone(offline_match, "Не найдена константа OFFLINE_HTML в sw.js")
+            offline_html = json.loads(offline_match.group(1))
+            self.assertIn("Нет сети — Лира &amp; &quot;Поэзия&quot; &lt;Классика&gt;", offline_html)
+            self.assertNotIn("Стихотека", offline_html)
+            self.assertIn('href="/stihi&quot;x&lt;1&gt;/"', offline_html)
+            self.assertIn('href="/stihi&quot;x&lt;1&gt;/favorites/"', offline_html)
+
+            # Навигация офлайн не подменяет чужой URL кэшированной главной
+            self.assertNotIn("caches.match(HOME_URL)", sw_text)
+            self.assertIn("status: 503", sw_text)
+            # Кэш-матчинг навигации игнорирует query-параметры (для /search/?q=...)
+            self.assertRegex(sw_text, r"caches\.match\(\s*req\s*,\s*\{\s*ignoreSearch\s*:\s*true\s*\}\s*\)")
+
+            # Проверка HTML-экранирования самой первой буквы .brand-mark, если бренд начинается с '<'
+            lt_config = json.loads(json.dumps(base_config))
+            lt_config["brand_name"] = "<Лира>"
+            lt_cfg_path = tmp_path / "lt_site.json"
+            lt_out_dir = tmp_path / "dist_lt"
+            lt_cfg_path.write_text(json.dumps(lt_config, ensure_ascii=False, indent=2), encoding="utf-8")
+            build_site(PROJECT_ROOT, out_dir=lt_out_dir, config_path=lt_cfg_path)
+            lt_home = (lt_out_dir / "index.html").read_text(encoding="utf-8")
+            lt_marks = re.findall(r'<span class="brand-mark"[^>]*>(.*?)</span>', lt_home)
+            self.assertEqual(lt_marks, ["&lt;", "&lt;"])
 
     def test_build_cli_fails_with_russian_message_on_invalid_config(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

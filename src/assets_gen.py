@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 from typing import Any
 from urllib.parse import urlparse
+from xml.sax.saxutils import escape as xml_escape
 import zlib
 
 RGB = tuple[int, int, int]
@@ -374,16 +375,17 @@ def _draw_book_and_quill_emblem(
             canvas.fill_rect(cx + spine_gap + margin, ly, short_w, line_h, DEFAULT_PAPER_SHADE)
 
 
-def _render_icon_svg(burgundy: RGB, paper: RGB, gold: RGB) -> str:
+def _render_icon_svg(burgundy: RGB, paper: RGB, gold: RGB, brand: str = "Стихотека") -> str:
     b_hex = _rgb_hex(burgundy)
     b_dark = _rgb_hex(_darken(burgundy, 0.76))
     p_hex = _rgb_hex(paper)
     g_hex = _rgb_hex(gold)
     g_light = _rgb_hex(DEFAULT_GOLD_LIGHT)
     shade = _rgb_hex(DEFAULT_PAPER_SHADE)
+    safe_brand = xml_escape(brand, {'"': "&quot;", "'": "&apos;"})
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Стихотека">\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="{safe_brand}">\n'
         f'  <rect x="0" y="0" width="512" height="512" rx="96" fill="{b_hex}"/>\n'
         f'  <rect x="38" y="38" width="436" height="436" rx="68" fill="none" stroke="{g_hex}" stroke-width="10"/>\n'
         f'  <polygon points="82,70 94,82 82,94 70,82" fill="{g_hex}"/>\n'
@@ -502,8 +504,9 @@ def generate_brand_assets(out_assets_dir: Path, config: dict[str, Any]) -> list[
 
     created: list[Path] = []
 
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     svg_path = out_dir / "icon.svg"
-    svg_path.write_text(_render_icon_svg(burgundy, paper, gold), encoding="utf-8")
+    svg_path.write_text(_render_icon_svg(burgundy, paper, gold, brand=brand), encoding="utf-8")
     created.append(svg_path)
 
     for filename, size in (

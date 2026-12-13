@@ -72,7 +72,7 @@ _PLACEHOLDER_RE = re.compile(
     r"(?:^|[^A-Za-zА-Яа-яЁё0-9])(?:TODO|TBD|FIXME|XXX|PLACEHOLDER|LOREM\s+IPSUM)(?:$|[^A-Za-zА-Яа-яЁё0-9])",
     re.IGNORECASE,
 )
-_YEAR_IN_STR_RE = re.compile(r"\b(1[6-9]\d{2})\b")
+_YEAR_IN_STR_RE = re.compile(r"(?<!\d)(\d{4})(?!\d)")
 
 _POET_REQUIRED_STR_FIELDS = (
     "id",
@@ -595,10 +595,20 @@ def validate_catalog(
                     f"{label}: некорректный год написания {year} (ожидается 1500..{PUBLIC_DOMAIN_MAX_DEATH_YEAR})."
                 )
         elif isinstance(year, str):
-            if _contains_placeholder(year) and not _YEAR_IN_STR_RE.search(year):
-                errors.append(f"{label}: поле year пустое или не содержит корректного года.")
-            elif _PLACEHOLDER_RE.search(year) or not _YEAR_IN_STR_RE.search(year):
-                errors.append(f"{label}: поле year '{year}' должно содержать четырёхзначный год.")
+            found_years = [int(match) for match in _YEAR_IN_STR_RE.findall(year)]
+            if _PLACEHOLDER_RE.search(year) or not found_years:
+                errors.append(
+                    f"{label}: поле year '{year}' должно содержать корректный четырёхзначный год."
+                )
+            else:
+                out_of_range = [
+                    y for y in found_years if not (1500 <= y <= PUBLIC_DOMAIN_MAX_DEATH_YEAR)
+                ]
+                if out_of_range:
+                    errors.append(
+                        f"{label}: некорректный год написания {out_of_range[0]} в поле year '{year}' "
+                        f"(ожидается 1500..{PUBLIC_DOMAIN_MAX_DEATH_YEAR})."
+                    )
         else:
             errors.append(f"{label}: поле year должно быть числом или строкой с годом написания.")
 

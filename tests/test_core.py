@@ -355,6 +355,43 @@ class TestCatalogValidation(unittest.TestCase):
         relaxed_errors = validate_catalog(catalog, config, strict_coverage=False)
         self.assertEqual(relaxed_errors, [])
 
+    def test_rejects_string_year_outside_public_domain_range(self) -> None:
+        cases = [
+            ("p-1955", "1955"),
+            ("p-range-bad", "1914–1960"),
+            ("p-2024", "ок. 2024"),
+            ("p-1499", "1499"),
+            ("p-1970s", "1970-е"),
+        ]
+        bad_poems = []
+        for pid, year_val in cases:
+            poem = make_sample_poem(poem_id=pid, title=f"Стих {pid}")
+            poem["year"] = year_val
+            bad_poems.append(poem)
+
+        catalog, config = self._load(poems_by_file={"pushkin.json": bad_poems})
+        errors = validate_catalog(catalog, config, strict_coverage=False)
+        for pid, _ in cases:
+            self.assertTrue(
+                any(pid in err and "1954" in err for err in errors),
+                f"Ожидалась ошибка диапазона 1500..1954 для {pid}, получено: {errors}",
+            )
+
+        valid_cases = [
+            ("p-ok-1829", "1829"),
+            ("p-ok-range", "1829–1830"),
+            ("p-ok-1550", "ок. 1550"),
+            ("p-ok-1954", "1954"),
+        ]
+        good_poems = []
+        for pid, year_val in valid_cases:
+            poem = make_sample_poem(poem_id=pid, title=f"Валидный {pid}")
+            poem["year"] = year_val
+            good_poems.append(poem)
+
+        valid_catalog, valid_config = self._load(poems_by_file={"pushkin.json": good_poems})
+        self.assertEqual(validate_catalog(valid_catalog, valid_config, strict_coverage=False), [])
+
 
 class TestSeoModule(unittest.TestCase):
     def _build_fixture(self) -> tuple[Catalog, dict]:
@@ -422,6 +459,54 @@ class TestSeoModule(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         parsed = json.loads(blocks[1])
         self.assertEqual(parsed["name"], dangerous["name"])
+
+    def test_faq_gender_neutral_punctuation_and_valid_poem_schema(self) -> None:
+        config = make_sample_config()
+        poet = {
+            **make_sample_poet(poet_id="tsvetaeva", death_year=1941),
+            "name": "Марина Ивановна Цветаева",
+            "short_name": "М. И. Цветаева",
+            "genitive_name": "Марины Цветаевой",
+            "birth_year": 1892,
+        }
+        theme = make_sample_theme("o-poete-i-poezii", "О поэте и поэзии")
+        poem = make_sample_poem(
+            poem_id="tsvetaeva-moim-stiham",
+            poet_id="tsvetaeva",
+            title="Моим стихам, написанным так рано…",
+            themes=["o-poete-i-poezii"],
+        )
+        poem["analysis"]["theme"] = "Уверенность поэта в грядущем признании своих стихов"
+        poem["analysis"]["idea"] = "Подлинная поэзия переживает своё время."
+
+        faq = build_poem_faq(poem, poet, [theme])
+        author_answer = faq[0]["answer"]
+        self.assertEqual(
+            author_answer,
+            "Автор стихотворения «Моим стихам, написанным так рано…» — Марина Ивановна Цветаева (1892–1941).",
+        )
+        self.assertNotIn("написал Марина", author_answer)
+
+        theme_answer = faq[4]["answer"]
+        self.assertIn(
+            "Уверенность поэта в грядущем признании своих стихов. Подлинная поэзия переживает своё время.",
+            theme_answer,
+        )
+        self.assertNotIn("..", theme_answer)
+
+        # Если analysis.theme уже заканчивается на ./!/?. — лишняя точка не добавляется
+        for end_mark in (".", "!", "?"):
+            poem_punct = dict(poem, analysis={**poem["analysis"], "theme": f"Главная мысль{end_mark}"})
+            ans = build_poem_faq(poem_punct, poet, [theme])[4]["answer"]
+            self.assertIn(f"Главная тема — Главная мысль{end_mark} Подлинная поэзия", ans)
+            self.assertNotIn(f"{end_mark}.", ans)
+
+        poem_schema = schema_poem(config, poem, poet, [theme])
+        self.assertEqual(poem_schema["@type"], "CreativeWork")
+        self.assertEqual(poem_schema["genre"], "Поэзия")
+        self.assertNotIn("https://schema.org/Poem", json.dumps(poem_schema, ensure_ascii=False))
+        if "additionalType" in poem_schema:
+            self.assertEqual(poem_schema["additionalType"], "https://www.wikidata.org/wiki/Q5185279")
 
     def test_sitemap_robots_llms_and_search_index(self) -> None:
         catalog, config = self._build_fixture()
@@ -537,6 +622,17 @@ class TestAssetsGenerator(unittest.TestCase):
                     3,
                     f"{filename}: ожидалась многоцветная фирменная графика, найдено цветов: {len(sampled_colors)}",
                 )
+
+    def test_generate_brand_assets_uses_escaped_custom_brand_in_svg(self) -> None:
+        config = make_sample_config()
+        config["brand_name"] = 'Лира & "Стихи" <2026>'
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "assets"
+            generate_brand_assets(out_dir, config)
+            svg_text = (out_dir / "icon.svg").read_text(encoding="utf-8")
+            svg_root = ET.fromstring(svg_text)
+            self.assertEqual(svg_root.attrib.get("aria-label"), 'Лира & "Стихи" <2026>')
+            self.assertNotIn("Стихотека", svg_text)
 
 
 class TestContentToolsCLI(unittest.TestCase):

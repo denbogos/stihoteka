@@ -30,7 +30,7 @@ LENGTH_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "short": {
         "title": "Короткие стихи (до 12 строк)",
         "h1": "Короткие стихи русских поэтов (до 12 строк)",
-        "seo_title": "Короткие стихи до 12 строк — легко выучить наизусть | Стихотека",
+        "seo_title": "Короткие стихи до 12 строк — легко выучить наизусть",
         "seo_description": "Подборка коротких стихотворений русских классиков до 12 строк: быстрые тексты для заучивания в школе с разборами и тренажёром.",
         "intro": "Короткие стихотворения объёмом до 12 строк удобно учить наизусть за один вечер. Здесь собраны лаконичные жемчужины классической поэзии с разбором и тренажёром.",
         "badge": "До 12 строк",
@@ -38,7 +38,7 @@ LENGTH_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "medium": {
         "title": "Средние стихи (13–28 строк)",
         "h1": "Средние стихи русских поэтов (13–28 строк)",
-        "seo_title": "Средние стихи 13–28 строк — классика для школы и души | Стихотека",
+        "seo_title": "Средние стихи 13–28 строк — классика для школы и души",
         "seo_description": "Классические стихотворения среднего объёма (13–28 строк): Пушкин, Лермонтов, Есенин, Тютчев, Фет и другие поэты с разборами и тренажёром.",
         "intro": "Стихотворения среднего объёма (от 13 до 28 строк) составляют основу школьной программы. Учите их по строфам во встроенном тренажёре.",
         "badge": "13–28 строк",
@@ -46,7 +46,7 @@ LENGTH_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "long": {
         "title": "Длинные стихи (от 29 строк)",
         "h1": "Длинные стихи и басни русских поэтов (от 29 строк)",
-        "seo_title": "Длинные стихи от 29 строк — басни, баллады и крупные стихотворения | Стихотека",
+        "seo_title": "Длинные стихи от 29 строк — басни, баллады и крупные стихотворения",
         "seo_description": "Крупные стихотворения, баллады и басни русских классиков от 29 строк с каноническими текстами, разборами и пошаговым тренажёром по строфам.",
         "intro": "В этом разделе собраны развёрнутые стихотворения, баллады и басни объёмом от 29 строк. Разбейте заучивание на строфы с помощью интерактивного тренажёра.",
         "badge": "От 29 строк",
@@ -222,7 +222,8 @@ def render_page(
     extra_scripts: list[str] | None = None,
     noindex: bool = False,
 ) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
+    brand_mark = brand[0].upper()
     tagline = str(config.get("tagline") or "")
     copyright_note = str(config.get("copyright_note") or "")
     lang = str(config.get("language") or "ru")
@@ -335,7 +336,7 @@ def render_page(
         '  <header class="site-header">\n'
         '    <div class="container site-header-inner">\n'
         f'      <a class="brand" href="{_esc(home_href)}">'
-        '<span class="brand-mark" aria-hidden="true">С</span>'
+        f'<span class="brand-mark" aria-hidden="true">{_esc(brand_mark)}</span>'
         f"<span>{_esc(brand)}</span></a>\n"
         '      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" '
         'aria-controls="site-nav" aria-label="Открыть меню навигации">☰</button>\n'
@@ -355,7 +356,7 @@ def render_page(
         '      <div class="footer-grid">\n'
         "        <div>\n"
         f'          <a class="brand" href="{_esc(home_href)}">'
-        '<span class="brand-mark" aria-hidden="true">С</span>'
+        f'<span class="brand-mark" aria-hidden="true">{_esc(brand_mark)}</span>'
         f"<span>{_esc(brand)}</span></a>\n"
         f'          <p class="muted" style="margin-top:0.5rem;">{_esc(tagline)}</p>\n'
         '          <div class="control-group" role="group" aria-label="Тема оформления" style="margin-top:0.75rem;">\n'
@@ -400,7 +401,7 @@ def render_page(
 
 
 def render_home_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     poems_count = len(catalog.poems)
     poets_count = len(catalog.poets)
     themes_count = len(catalog.themes)
@@ -594,7 +595,7 @@ def render_home_page(config: dict[str, Any], catalog: Catalog) -> str:
 
 
 def render_poets_index_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Русские поэты-классики — каталог авторов | {brand}"
     description = (
         f"Каталог из {len(catalog.poets)} русских поэтов-классиков в общественном достоянии: "
@@ -648,7 +649,7 @@ def render_poets_index_page(config: dict[str, Any], catalog: Catalog) -> str:
 
 
 def render_poet_page(config: dict[str, Any], catalog: Catalog, poet: dict[str, Any]) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     poems = catalog.poems_by_poet.get(poet["id"], [])
     rel_path = f"/poets/{poet['id']}/"
     title = f"{poet['name']} — стихи, биография и разборы | {brand}"
@@ -710,7 +711,7 @@ def render_poet_page(config: dict[str, Any], catalog: Catalog, poet: dict[str, A
 
 
 def render_poem_page(config: dict[str, Any], catalog: Catalog, poem: dict[str, Any]) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     poet = catalog.poets_by_id[poem["poet_id"]]
     poem_themes = [catalog.themes_by_id[tid] for tid in poem.get("themes", []) if tid in catalog.themes_by_id]
     rel_path = f"/poems/{poem['id']}/"
@@ -949,7 +950,7 @@ def render_poem_page(config: dict[str, Any], catalog: Catalog, poem: dict[str, A
 
 
 def render_themes_index_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Тематические подборки стихов — {len(catalog.themes)} тем русской классики | {brand}"
     description = (
         f"Каталог из {len(catalog.themes)} тематических подборок русских классических стихов: "
@@ -1051,7 +1052,7 @@ def render_theme_page(config: dict[str, Any], catalog: Catalog, theme: dict[str,
 
 
 def render_grades_index_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Стихи по школьной программе с 1 по 11 класс | {brand}"
     description = (
         "Школьная программа по чтению и литературе с 1 по 11 класс: "
@@ -1148,7 +1149,7 @@ def render_grade_page(config: dict[str, Any], catalog: Catalog, grade: dict[str,
 
 
 def render_length_index_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Стихи по длине — короткие, средние и длинные стихотворения | {brand}"
     description = (
         "Подборки классических стихов по числу строк: короткие до 12 строк для быстрого заучивания, "
@@ -1200,11 +1201,13 @@ def render_length_index_page(config: dict[str, Any], catalog: Catalog) -> str:
 
 
 def render_length_bucket_page(config: dict[str, Any], catalog: Catalog, length_key: str) -> str:
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     meta = LENGTH_DESCRIPTIONS[length_key]
     slug = LENGTH_SLUGS[length_key]
     rel_path = f"/length/{slug}/"
     poems = catalog.poems_by_length.get(length_key, [])
     crumbs = [("Главная", "/"), ("По длине", "/length/"), (LENGTH_LABELS[length_key], rel_path)]
+    title = f"{meta['seo_title']} | {brand}"
     count = len(poems)
     word = _pluralize_ru(count, "стихотворение", "стихотворения", "стихотворений")
 
@@ -1242,7 +1245,7 @@ def render_length_bucket_page(config: dict[str, Any], catalog: Catalog, length_k
     )
     return render_page(
         config,
-        title=meta["seo_title"],
+        title=title,
         description=meta["seo_description"],
         rel_path=rel_path,
         body_html=body_html,
@@ -1255,7 +1258,7 @@ def render_length_bucket_page(config: dict[str, Any], catalog: Catalog, length_k
 
 
 def render_alphabet_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Алфавитный указатель стихотворений А–Я | {brand}"
     description = (
         f"Полный алфавитный указатель всех {len(catalog.poems)} стихотворений «{brand}» от А до Я: "
@@ -1309,7 +1312,7 @@ def render_alphabet_page(config: dict[str, Any], catalog: Catalog) -> str:
 
 
 def render_search_page(config: dict[str, Any], catalog: Catalog) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Поиск стихов по строчке, названию, поэту и фильтрам | {brand}"
     description = (
         "Мгновенный поиск по каталогу русской классической поэзии: "
@@ -1405,7 +1408,7 @@ def render_search_page(config: dict[str, Any], catalog: Catalog) -> str:
 
 
 def render_favorites_page(config: dict[str, Any]) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Избранные стихотворения — сохранённая подборка | {brand}"
     description = (
         f"Ваш личный список избранных стихотворений в «{brand}» "
@@ -1454,7 +1457,7 @@ def render_favorites_page(config: dict[str, Any]) -> str:
 
 
 def render_404_page(config: dict[str, Any]) -> str:
-    brand = str(config.get("brand_name") or "Стихотека")
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
     title = f"Страница не найдена (404) | {brand}"
     description = (
         f"Запрошенная страница не найдена в «{brand}». "

@@ -620,6 +620,29 @@ a.btn {
   line-height: 1.3;
 }
 
+a.badge {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  text-decoration: none;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+a.badge:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a.badge.badge--gold:hover {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+  color: var(--ink);
+}
+
 .badge--gold {
   background-color: var(--gold-soft);
   border-color: var(--gold);

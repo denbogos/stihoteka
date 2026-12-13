@@ -109,11 +109,23 @@ def build_poem_faq(
     theme_text = str(analysis.get("theme", "")).strip()
     idea_text = str(analysis.get("idea", "")).strip()
 
+    if theme_text and not theme_text.endswith((".", "!", "?")):
+        theme_text += "."
+    if idea_text and not idea_text.endswith((".", "!", "?")):
+        idea_text += "."
+
+    theme_parts: list[str] = []
+    if theme_text:
+        theme_parts.append(f"Главная тема — {theme_text}")
+    if idea_text:
+        theme_parts.append(idea_text)
+    theme_answer = f"{' '.join(theme_parts)}{theme_suffix}".strip()
+
     return [
         {
             "question": f"Кто написал стихотворение «{title}»?",
             "answer": (
-                f"Стихотворение «{title}» написал {poet['name']} "
+                f"Автор стихотворения «{title}» — {poet['name']} "
                 f"({poet['birth_year']}–{poet['death_year']})."
             ),
         },
@@ -134,7 +146,7 @@ def build_poem_faq(
         },
         {
             "question": f"Какая главная тема стихотворения «{title}»?",
-            "answer": f"Главная тема — {theme_text} {idea_text}{theme_suffix}".strip(),
+            "answer": theme_answer,
         },
     ]
 
@@ -227,7 +239,7 @@ def schema_poem(
     data: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "CreativeWork",
-        "additionalType": "https://schema.org/Poem",
+        "additionalType": "https://www.wikidata.org/wiki/Q5185279",
         "name": poem["title"],
         "headline": f"{poem['title']} — {poet['short_name']}",
         "url": poem_url,

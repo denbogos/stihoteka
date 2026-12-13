@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from html import escape as html_escape
 import json
 from pathlib import Path
 import shutil
@@ -107,25 +108,36 @@ def _render_service_worker(config: dict[str, Any], build_hash: str) -> str:
         build_url(config, "/manifest.webmanifest", absolute=False),
         build_url(config, "/search-index.json", absolute=False),
     ]
+    brand = str(config.get("brand_name") or "Стихотека").strip() or "Стихотека"
+    safe_comment_brand = brand.replace("*/", "* /")
+    safe_brand = html_escape(brand, quote=True)
     home_url = build_url(config, "/", absolute=False)
+    favorites_url = build_url(config, "/favorites/", absolute=False)
+    safe_home_url = html_escape(home_url, quote=True)
+    safe_favorites_url = html_escape(favorites_url, quote=True)
     shell_json = json.dumps(shell_urls, ensure_ascii=False, indent=2)
+    offline_html = (
+        '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>Нет сети — {safe_brand}</title>"
+        "<style>body{font-family:system-ui,sans-serif;background:#FAF6EE;color:#1F1A17;"
+        "padding:2rem;max-width:540px;margin:0 auto;line-height:1.6}"
+        "a{color:#7A1F2B;font-weight:600}.links{display:flex;flex-wrap:wrap;gap:1rem}</style></head><body>"
+        "<h1>Нет подключения к интернету</h1>"
+        "<p>Эта страница ещё не сохранена в локальном кэше. Вы можете открыть главную или ранее просмотренные стихи и раздел «Избранное».</p>"
+        f'<p class="links"><a href="{safe_home_url}">Перейти на главную</a>'
+        f'<a href="{safe_favorites_url}">Открыть «Избранное»</a></p></body></html>'
+    )
 
-    return f"""/* Service Worker «Стихотека» — shell precache + stale-while-revalidate */
+    return f"""/* Service Worker «{safe_comment_brand}» — shell precache + stale-while-revalidate */
 const SHELL_CACHE = "stihoteka-shell-{build_hash}";
 const PAGES_CACHE = "stihoteka-pages-{build_hash}";
 const FAVORITES_CACHE = "stihoteka-favorites-v1";
 const SHELL_URLS = {shell_json};
 const HOME_URL = {json.dumps(home_url, ensure_ascii=False)};
+const FAVORITES_URL = {json.dumps(favorites_url, ensure_ascii=False)};
 
-const OFFLINE_HTML =
-  "<!DOCTYPE html><html lang=\\"ru\\"><head><meta charset=\\"utf-8\\">" +
-  "<meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\">" +
-  "<title>Нет сети — Стихотека</title>" +
-  "<style>body{{font-family:system-ui,sans-serif;background:#FAF6EE;color:#1F1A17;padding:2rem;max-width:540px;margin:0 auto;line-height:1.6}}" +
-  "a{{color:#7A1F2B;font-weight:600}}</style></head><body>" +
-  "<h1>Нет подключения к интернету</h1>" +
-  "<p>Эта страница ещё не сохранена в локальном кэше. Вы можете открыть главную или ранее просмотренные стихи и раздел «Избранное».</p>" +
-  "<p><a href=\\"" + HOME_URL + "\\">Перейти на главную</a></p></body></html>";
+const OFFLINE_HTML = {json.dumps(offline_html, ensure_ascii=False)};
 
 self.addEventListener("install", (event) => {{
   event.waitUntil(
@@ -155,13 +167,14 @@ self.addEventListener("fetch", (event) => {{
   }}
 
   if (req.mode === "navigate") {{
+    const cacheKey = url.search ? url.origin + url.pathname : req;
     event.respondWith(
-      caches.match(req).then((cached) => {{
+      caches.match(req, {{ ignoreSearch: true }}).then((cached) => {{
         const networkFetch = fetch(req)
           .then((res) => {{
             if (res && res.ok) {{
               const copy = res.clone();
-              caches.open(PAGES_CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
+              caches.open(PAGES_CACHE).then((cache) => cache.put(cacheKey, copy)).catch(() => undefined);
             }}
             return res;
           }})
@@ -175,14 +188,10 @@ self.addEventListener("fetch", (event) => {{
           if (res) {{
             return res;
           }}
-          return caches.match(HOME_URL).then(
-            (homeCached) =>
-              homeCached ||
-              new Response(OFFLINE_HTML, {{
-                status: 503,
-                headers: {{ "Content-Type": "text/html; charset=utf-8" }},
-              }})
-          );
+          return new Response(OFFLINE_HTML, {{
+            status: 503,
+            headers: {{ "Content-Type": "text/html; charset=utf-8" }},
+          }});
         }});
       }})
     );
