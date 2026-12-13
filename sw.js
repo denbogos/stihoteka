@@ -1,6 +1,6 @@
 /* Service Worker «Стихотека» — shell precache + stale-while-revalidate */
-const SHELL_CACHE = "stihoteka-shell-b8fec4e12c";
-const PAGES_CACHE = "stihoteka-pages-b8fec4e12c";
+const SHELL_CACHE = "stihoteka-shell-d46e42041a";
+const PAGES_CACHE = "stihoteka-pages-d46e42041a";
 const FAVORITES_CACHE = "stihoteka-favorites-v1";
 const SHELL_URLS = [
   "/",
@@ -85,12 +85,20 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
+            return caches
+              .open(SHELL_CACHE)
+              .then((cache) => cache.put(req, copy))
+              .catch(() => undefined)
+              .then(() => res);
           }
           return res;
         })
         .catch(() => cached);
-      return cached || networkFetch;
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch;
     })
   );
 });

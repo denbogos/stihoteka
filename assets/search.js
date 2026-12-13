@@ -698,7 +698,7 @@
       return;
     }
 
-    forms.forEach((rootEl) => {
+    forms.forEach((rootEl, qsIdx) => {
       const input =
         rootEl.querySelector("[data-quick-search-input]") ||
         rootEl.querySelector('input[name="q"]') ||
@@ -706,6 +706,8 @@
       if (!input) {
         return;
       }
+
+      const listboxId = "quick-search-listbox-" + (qsIdx + 1);
 
       let dropdown = rootEl.querySelector("[data-quick-search-results]");
       if (!dropdown) {
@@ -725,17 +727,25 @@
         dropdown.hidden = true;
         activeIndex = -1;
         input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
       }
 
       function getOptionLinks() {
-        return Array.from(dropdown.querySelectorAll("a"));
+        return Array.from(dropdown.querySelectorAll('[role="option"]'));
       }
 
       function highlightOption(index) {
         const links = getOptionLinks();
         links.forEach((link, idx) => {
-          link.classList.toggle("is-highlighted", idx === index);
+          const isSelected = idx === index;
+          link.classList.toggle("is-highlighted", isSelected);
+          link.setAttribute("aria-selected", isSelected ? "true" : "false");
         });
+        if (index >= 0 && links[index] && links[index].id) {
+          input.setAttribute("aria-activedescendant", links[index].id);
+        } else {
+          input.removeAttribute("aria-activedescendant");
+        }
       }
 
       function ensureLoaded() {
@@ -777,17 +787,19 @@
           dropdown.hidden = false;
           activeIndex = -1;
           input.setAttribute("aria-expanded", "true");
+          input.removeAttribute("aria-activedescendant");
           return;
         }
 
         const top = results.slice(0, 6);
         const listHtml = top
-          .map((entry) => {
+          .map((entry, idx) => {
             const titleHtml = highlightText(entry.title, tokens, api.escapeHtml);
             const firstLineHtml = highlightText(entry.firstLine, tokens, api.escapeHtml);
+            const optionId = listboxId + "-opt-" + idx;
             return (
-              '<li class="quick-search-item">' +
-              '  <a href="' + api.escapeHtml(entry.url) + '">' +
+              '<li class="quick-search-item" role="none">' +
+              '  <a id="' + api.escapeHtml(optionId) + '" role="option" aria-selected="false" href="' + api.escapeHtml(entry.url) + '">' +
               '    <span class="quick-search-item-title">' + titleHtml + "</span>" +
               '    <span class="quick-search-item-meta">' + api.escapeHtml(entry.poetShort) + (entry.year ? ", " + api.escapeHtml(entry.year) : "") + "</span>" +
               (firstLineHtml ? '    <span class="quick-search-item-snippet">' + firstLineHtml + "</span>" : "") +
@@ -799,7 +811,7 @@
 
         const word = api.pluralizeRu(results.length, "результат", "результата", "результатов");
         dropdown.innerHTML =
-          '<ul class="quick-search-list" role="listbox">' +
+          '<ul id="' + api.escapeHtml(listboxId) + '" class="quick-search-list" role="listbox" aria-label="Найденные стихотворения">' +
           listHtml +
           "</ul>" +
           '<div class="quick-search-footer">' +
@@ -812,10 +824,13 @@
         dropdown.hidden = false;
         activeIndex = -1;
         input.setAttribute("aria-expanded", "true");
+        input.removeAttribute("aria-activedescendant");
       }
 
+      input.setAttribute("role", "combobox");
       input.setAttribute("aria-autocomplete", "list");
       input.setAttribute("aria-expanded", "false");
+      input.setAttribute("aria-controls", listboxId);
 
       input.addEventListener("focus", () => {
         ensureLoaded();
